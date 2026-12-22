@@ -1,0 +1,30 @@
+---
+// Current home design.
+import '@/styles/styles.css';
+import TopTools from '@/components/TopTools.astro';
+import type { Lang } from '@/data/site';
+import { getCopy } from '@/i18n';
+import HeroTitle from '@/sections/HeroTitle.astro';
+import HeroWindow from '@/sections/HeroWindow.astro';
+import HomeBody from '@/sections/HomeBody.astro';
+import Base from './Base.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+<Base lang={lang} page="home" meta={getCopy(lang).meta}>
+<span class="hero-glint" aria-hidden="true"></span>
+<TopTools lang={lang} version="v2" />
+<HomeBody lang={lang} version="v2">
+<section id="woza"><p class="label"><span hidden>[ 01 ]  //  </span>Woza</p><HeroTitle lang={lang} /><HeroWindow lang={lang} version="v2" />
+</section>
+</HomeBody>
+<Fragment slot="scripts">
+  <script>
+    import '@/scripts/main.js';
+    import '@/scripts/faq.js';
+    import '@/scripts/form.js';
+  </script>
+</Fragment>
+</Base>

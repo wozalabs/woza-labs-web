@@ -1,0 +1,33 @@
+---
+// First home design, kept while V1 and V2 are under review.
+// To drop it: delete this file, pages/v1*.astro, styles/v1.css, scripts/v1.js and the switch in TopTools.astro.
+import '@/styles/v1.css';
+import Brand from '@/components/Brand.astro';
+import TopTools from '@/components/TopTools.astro';
+import type { Lang } from '@/data/site';
+import { getCopy } from '@/i18n';
+import HeroTitle from '@/sections/HeroTitle.astro';
+import HeroWindow from '@/sections/HeroWindow.astro';
+import HomeBody from '@/sections/HomeBody.astro';
+import Base from './Base.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+<Base lang={lang} page="v1" meta={getCopy(lang).meta} bodyClass="in-hero">
+<TopTools lang={lang} version="v1" />
+<section id="woza"><span class="hero-glint" aria-hidden="true"></span><p class="label"><span hidden>[ 01 ]  //  </span>Woza</p>
+<div class="hero-head"><Brand class="hero-brand" />
+<HeroTitle lang={lang} /></div>
+<div class="hero-stage"><HeroWindow lang={lang} version="v1" /></div>
+</section>
+<HomeBody lang={lang} version="v1" />
+<Fragment slot="scripts">
+  <script>
+    import '@/scripts/v1.js';
+    import '@/scripts/faq.js';
+    import '@/scripts/form.js';
+  </script>
+</Fragment>
+</Base>

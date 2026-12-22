@@ -1,0 +1,14 @@
+---
+interface Props {
+  variant?: 'lead' | 'trail' | 'inline' | 'out' | 'venture' | 'up';
+}
+const { variant = 'out' } = Astro.props;
+const classes = { lead: 'arrow-lead', trail: 'arrow-trail', inline: 'draw-arrow--inline', out: '', venture: 'venture-arrow', up: '' };
+const shapes = {
+  right: ['M0 6H12', 'M12 6 7.5 1.5', 'M12 6 7.5 10.5'],
+  out: ['M1 11 11 1', 'M11 1H3', 'M11 1V9'],
+  up: ['M6 12V0', 'M6 0 1.5 4.5', 'M6 0 10.5 4.5'],
+};
+const shape = variant === 'up' ? shapes.up : variant === 'out' || variant === 'venture' ? shapes.out : shapes.right;
+---
+<svg class:list={['draw-arrow', classes[variant]]} viewBox="0 0 12 12" aria-hidden="true" focusable="false">{shape.map((d) => <path pathLength="1" d={d} />)}</svg>

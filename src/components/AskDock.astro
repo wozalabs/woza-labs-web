@@ -1,0 +1,26 @@
+---
+// Question bar. Its questions and answers live in src/scripts/faq.js.
+import { MAIL, type Lang } from '@/data/site';
+import { getCopy } from '@/i18n';
+import Arrow from './Arrow.astro';
+import ArrowLink from './ArrowLink.astro';
+interface Props {
+  lang: Lang;
+}
+const t = getCopy(Astro.props.lang).ask;
+---
+<div class="ask-dock">{/* PROVISIONAL: replace with the certification body's official mark before publishing */}<span class="iso-seal">ISO</span><div class="ask" id="ask">
+<div class="ask-p" id="askPanel" role="dialog" aria-label={t.panelLabel} hidden>
+<div id="askList">
+<p class="ask-h">{t.title}</p>
+<div class="ask-q" id="askQ"></div>
+<div class="ask-contact"><ArrowLink id="askContact" href={`mailto:${MAIL}`} text={t.write} /></div>
+</div>
+<div class="ask-a" id="askAns" hidden>
+<p class="ask-qq" id="askQQ" tabindex="-1"></p>
+<p class="ask-aa" id="askAA" aria-live="polite"></p>
+<div class="ask-act" id="askAct" inert><ArrowLink id="askGo" href="#" text={t.go} /><button type="button" id="askBack">{t.back}</button></div>
+</div>
+</div>
+<button type="button" class="ask-b" id="askBtn" aria-expanded="false" aria-controls="askPanel" aria-label={t.button}><span class="tx" aria-hidden="true"><span id="askRot"></span><i class="ask-car"></i></span><kbd class="ask-kbd" aria-hidden="true">/</kbd><span class="ask-k" aria-hidden="true"><Arrow variant="up" /></span></button>
+</div></div>

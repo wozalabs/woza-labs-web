@@ -1,0 +1,34 @@
+---
+import { getCopy } from '@/i18n';
+import type { Lang, Version } from '@/data/site';
+import { JOURNAL } from '@/data/site';
+import ArrowLink from '@/components/ArrowLink.astro';
+interface Props { lang: Lang; version: Version }
+const { lang, version } = Astro.props;
+const t = getCopy(lang).research;
+---
+<section class="new-chapter" id="research" aria-labelledby="research-title">
+  <div class="section-intro">
+    <h2 id="research-title">{t.title}</h2>
+    <p>{t.text}</p>
+  </div>
+  <div class="research-register">
+    <table class="research-table" role="table" aria-label={t.tableLabel}>
+      <colgroup><col><col><col><col></colgroup>
+      <thead class="research-table-head" role="rowgroup">
+        <tr role="row">{t.columns.map((column) => <th role="columnheader" scope="col">{column}</th>)}</tr>
+      </thead>
+      <tbody role="rowgroup">
+        {t.rows.map((row) => (
+          <tr role="row">
+            <th role="rowheader" scope="row">{row.project}</th>
+            <td class="research-focus" role="cell">{row.focus}</td>
+            <td class="research-output" role="cell">{row.output}</td>
+            <td class="research-status" role="cell" title={version === 'v1' ? row.status : undefined}><span class={`research-stage-bar stage-${row.stage}`} aria-hidden="true"></span><span class="research-stage-label">{row.status}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="research-footer"><ArrowLink class="research-journal" href={JOURNAL} target="_blank" rel="noopener noreferrer" text={t.journal} /></div>
+</section>

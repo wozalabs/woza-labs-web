@@ -1,0 +1,292 @@
+(() => {
+  const root = document.documentElement;
+  const button = document.getElementById('theme');
+
+  const links = [...document.querySelectorAll('aside nav a')];
+  const sections = links.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
+  const syncTheme = () => button.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+  syncTheme();
+  button.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    syncTheme();
+    try { localStorage.setItem('woza-theme', root.dataset.theme); } catch (e) {}
+    // The dots dim and light up again, from the centre outwards.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) button.querySelectorAll('.dots path').forEach((ring, i) =>
+      ring.animate([{ offset: .4, opacity: .1 }], { duration: 320, delay: i * 45, easing: 'ease' }));
+  });
+
+  // Travels to a section of this page instead of jumping. Any gesture of the visitor takes over.
+  let glide = 0;
+  const stopGlide = () => { cancelAnimationFrame(glide); glide = 0; };
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(type => window.addEventListener(type, stopGlide, { passive: true }));
+  window.wozaGlide = (hash, arrived) => {
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return false;
+    stopGlide();
+    const offset = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+    // Read again on every frame: images that load on the way can move the section.
+    const goal = () => Math.max(0, Math.min(target.getBoundingClientRect().top + window.scrollY - offset, root.scrollHeight - root.clientHeight));
+    const start = window.scrollY;
+    const time = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.min(1200, 500 + Math.abs(goal() - start) * .2);
+    let began = 0;
+    const step = now => {
+      began = began || now;
+      const t = time ? Math.min(1, (now - began) / time) : 1;
+      const eased = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      window.scrollTo({ top: start + (goal() - start) * eased, behavior: 'instant' });
+      if (t < 1) { glide = requestAnimationFrame(step); return; }
+      glide = 0;
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      if (arrived) arrived();
+    };
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    glide = requestAnimationFrame(step);
+    return true;
+  };
+  // Sections land centred on the screen, clear of the question bar; one that does not fit starts at the top.
+  // Set as scroll-margin so the menu, the questions and shared links all agree.
+  const dock = document.querySelector('.ask-dock');
+  function centreSections() {
+    const height = window.innerHeight;
+    const top = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    const floor = dock ? height - parseFloat(getComputedStyle(dock).bottom) - dock.offsetHeight - 16 : height;
+    for (const section of sections) {
+      const size = section.offsetHeight;
+      const place = Math.max(top, Math.min((height - size) / 2, floor - size));
+      section.style.scrollMarginTop = Math.round(place - top) + 'px';
+    }
+  }
+  if (sections.length && dock) {
+    centreSections();
+    window.addEventListener('resize', centreSections, { passive: true });
+    if ('ResizeObserver' in window) {
+      const sizes = new ResizeObserver(centreSections);
+      sections.forEach(section => sizes.observe(section));
+    }
+  }
+
+  document.querySelectorAll('.site-sidebar a[href^="#"]').forEach(link => link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (window.wozaGlide(link.hash)) event.preventDefault();
+  }));
+
+  let pending = false;
+  function mark() {
+    pending = false;
+    // A section becomes current once it fills the reading area, not only when it reaches the top.
+    const threshold = Math.min(window.innerHeight * 0.45, 420);
+    if (!sections.length) return;
+    const pageScroll = window.scrollY;
+    document.body.classList.toggle('in-hero', sections[0].getBoundingClientRect().top > window.innerHeight * .8);
+    let activeSection = null;
+    if (pageScroll > 0) {
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top < threshold) activeSection = section;
+      }
+      if (pageScroll + window.innerHeight >= root.scrollHeight - 2) {
+        activeSection = sections[sections.length - 1];
+      }
+    }
+    for (const link of links) {
+      const active = activeSection !== null && link.hash === '#' + activeSection.id;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  function schedule() { if (!pending) { pending = true; requestAnimationFrame(mark); } }
+  window.addEventListener('scroll', schedule, { passive: true });
+  const intro = document.getElementById('woza');
+  if (intro) {
+    // The window peeks in under the title and grows to the page margins as it rises; there it stays.
+    const stage = intro.querySelector('.hero-stage');
+    const pane = intro.querySelector('.hero-window');
+    const brand = intro.querySelector('.hero-brand');
+    // Scroll progress (0 to 1) that slows down into its end, followed with a little inertia:
+    // it picks up speed and settles gently instead of copying each step of a mouse wheel.
+    function easeOut(t) {
+      let u = t; // cubic-bezier(0, 0, .58, 1)
+      for (let i = 0; i < 8 && u > 0 && u < 1; i++) u = Math.min(1, Math.max(.0001, u - (1.74 * u * u - .74 * u ** 3 - t) / (3.48 * u - 2.22 * u * u)));
+      return 3 * u * u - 2 * u ** 3;
+    }
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    function follow(progress, draw) {
+      const speed = 14;
+      let value = null, pace = 0, last = 0, frame = 0, width = 0;
+      function step(now) {
+        frame = 0;
+        const goal = still.matches ? 1 : easeOut(Math.min(1, Math.max(0, progress())));
+        const time = Math.min(.064, (now - last) / 1000);
+        last = now;
+        if (value === null || still.matches) { value = goal; pace = 0; }
+        const gap = value - goal, push = pace + speed * gap, fade = Math.exp(-speed * time);
+        value = goal + (gap + push * time) * fade;
+        pace = (pace - speed * push * time) * fade;
+        const settled = Math.abs(value - goal) < .0004 && Math.abs(pace) < .004;
+        if (settled) { value = goal; pace = 0; }
+        draw(value);
+        if (!settled) frame = requestAnimationFrame(step);
+      }
+      return {
+        move() { if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); } },
+        // Only a new width starts afresh: phones also report a resize when their address bar hides.
+        jump() { if (value !== null && window.innerWidth === width) return this.move(); width = window.innerWidth; cancelAnimationFrame(frame); value = null; last = performance.now(); step(last); }
+      };
+    }
+    let poses, grow;
+
+    function sizeHero() {
+      const wide = root.clientWidth, high = window.innerHeight;
+      const phone = wide <= 760;
+      // Same margin as the logo, on both sides.
+      const width = wide - brand.getBoundingClientRect().left * 2;
+      const height = Math.min(high - 96, width * (phone ? 1 : .5));
+      const startWidth = phone ? width * .84 : Math.min(800, width * .7);
+      poses = [[startWidth, height * startWidth / width], [width, height]];
+      root.style.setProperty('--hero-full', height + 'px');
+      // Full size by the time it is centred on the screen.
+      grow = Math.max(1, stage.offsetTop - (high - height) / 2);
+      hero.jump();
+    }
+
+    const hero = follow(() => window.scrollY / grow, t => {
+      const [width, height] = poses[0].map((value, i) => value + (poses[1][i] - value) * t);
+      pane.style.width = width + 'px';
+      pane.style.height = height + 'px';
+    });
+    window.addEventListener('scroll', hero.move, { passive: true });
+    window.addEventListener('resize', sizeHero, { passive: true });
+    still.addEventListener('change', sizeHero);
+    sizeHero();
+
+    const glint = intro.querySelector('.hero-glint');
+    const engraving = intro.querySelector('.hero-engraving img');
+    const pixels = intro.querySelector('.hero-pixels');
+    const canvas = pixels.querySelector('canvas');
+    const pixelContext = canvas.getContext('2d');
+
+    function positionGlint(layer, rect, event) {
+      layer.style.setProperty('--glint-x', (event.clientX - rect.left) + 'px');
+      layer.style.setProperty('--glint-y', (event.clientY - rect.top) + 'px');
+    }
+
+    function paintEngraving(rect) {
+      const cellSize = 5;
+      const columns = Math.max(1, Math.round(rect.width / cellSize));
+      const rows = Math.max(1, Math.round(rect.height / cellSize));
+      if (canvas.width === columns && canvas.height === rows) return;
+      canvas.width = columns;
+      canvas.height = rows;
+      pixelContext.imageSmoothingQuality = 'high';
+      pixelContext.drawImage(engraving, 0, 0, columns, rows);
+      pixelContext.drawImage(engraving, 0, 0, columns, rows);
+    }
+
+    function revealGlint(event) {
+      if (event.pointerType === 'touch') return;
+      positionGlint(glint, glint.getBoundingClientRect(), event);
+      intro.setAttribute('data-glint', '');
+
+      const rect = engraving.getBoundingClientRect();
+      const overEngraving = event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom;
+      const canReveal = overEngraving && Boolean(pixelContext && engraving.naturalWidth);
+      if (canReveal) {
+        paintEngraving(rect);
+        positionGlint(pixels, rect, event);
+      }
+      intro.toggleAttribute('data-pixels', canReveal);
+    }
+
+    intro.addEventListener('pointerenter', revealGlint, { passive: true });
+    intro.addEventListener('pointermove', revealGlint, { passive: true });
+    intro.addEventListener('pointerleave', () => {
+      intro.removeAttribute('data-glint');
+      intro.removeAttribute('data-pixels');
+    });
+  } else {
+    window.addEventListener('resize', schedule, { passive: true });
+  }
+
+  // Research stage bars fill from the left each time the table comes into view.
+  const stageBars = [...document.querySelectorAll('.research-stage-bar')];
+  if (stageBars.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reveal = new IntersectionObserver(entries => {
+      entries.filter(entry => entry.isIntersecting).forEach((entry, order) => {
+        entry.target.style.setProperty('--reveal-delay', order * 80 + 'ms');
+        entry.target.classList.add('is-revealed');
+      });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    // Empty them again only once the whole table is off screen, so the reset is never seen.
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) stageBars.forEach(bar => bar.classList.remove('is-revealed', 'is-refilling'));
+    }).observe(stageBars[0].closest('table'));
+    stageBars.forEach(bar => {
+      bar.classList.add('will-reveal');
+      reveal.observe(bar);
+      // Only the row under the pointer refills its bar; leaving it restores the full bar.
+      const row = bar.closest('tr');
+      row.addEventListener('pointerleave', () => bar.classList.remove('is-refilling'));
+      row.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') bar.classList.add('is-refilling');
+      });
+      bar.addEventListener('animationend', () => bar.classList.remove('is-refilling'));
+    });
+  }
+
+  // Footer: its columns open out from the content column. A quick detail: they start
+  // only a quarter of the way in and settle in a third of a second.
+  const footerGrid = document.querySelector('.footer-grid');
+  if (footerGrid && 'IntersectionObserver' in window && footerGrid.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const columns = [...footerGrid.children];
+    const open = () => {
+      footerGrid.classList.remove('is-gathered');
+      const wide = getComputedStyle(footerGrid).display === 'flex';
+      const boxes = columns.map(column => column.getBoundingClientRect());
+      const middle = document.querySelector('main').getBoundingClientRect();
+      const total = boxes.reduce((sum, box) => sum + box.width, 0);
+      // As wide as the content column, or as tight as the texts allow without touching.
+      const gap = Math.max(16, (middle.width - total) / (columns.length - 1));
+      let x = (middle.left + middle.right - total - gap * (columns.length - 1)) / 2;
+      columns.forEach((column, i) => {
+        const from = wide ? `translateX(${(x - boxes[i].left) * .25}px)` : 'translateY(4px)';
+        x += boxes[i].width + gap;
+        column.animate([
+          { transform: from, opacity: 0 },
+          { transform: 'none', opacity: 1 }
+        ], { duration: 350, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      });
+    };
+    footerGrid.classList.add('is-gathered');
+    new IntersectionObserver(([entry]) => {
+      const gathered = footerGrid.classList.contains('is-gathered');
+      if (gathered && entry.intersectionRatio >= .5) open();
+      // Ready to play again only once it is completely off screen.
+      else if (!gathered && !entry.isIntersecting) footerGrid.classList.add('is-gathered');
+    }, { threshold: [0, .5] }).observe(footerGrid);
+  }
+
+  const policyIndex = document.querySelector('.policy-index');
+  if (policyIndex) {
+    const narrow = matchMedia('(max-width: 760px)');
+    const syncIndex = () => { policyIndex.open = !narrow.matches; };
+    syncIndex();
+    narrow.addEventListener('change', syncIndex);
+    policyIndex.addEventListener('click', event => {
+      if (narrow.matches && event.target.closest('nav a')) policyIndex.open = false;
+    });
+  }
+
+  const languageLinks = [...document.querySelectorAll('.language-switch a:not([aria-current])')];
+  languageLinks.forEach(link => link.addEventListener('click', event => {
+    try { localStorage.setItem('woza-language', link.hreflang); } catch (e) {}
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const active = document.querySelector('aside nav a[aria-current="location"]');
+    if (active) {
+      event.preventDefault();
+      window.location.assign(link.href.split('#')[0] + active.hash);
+    }
+  }));
+  schedule();
+})();

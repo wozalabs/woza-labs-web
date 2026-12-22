@@ -1,0 +1,50 @@
+---
+import { LINKEDIN, MAIL, PHONES, X, pages, type Lang, type PageId } from '@/data/site';
+import { getCopy } from '@/i18n';
+interface Props {
+  lang: Lang;
+  page: PageId;
+}
+const { lang, page } = Astro.props;
+const t = getCopy(lang).common.footer;
+const isHome = page === 'home' || page === 'v1';
+const languages = [
+  { code: 'es', short: 'ES', name: 'Español' },
+  { code: 'en', short: 'EN', name: 'English' },
+] as const;
+---
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-contact">
+      <p class="label">{t.contact}</p>
+      <a href={`mailto:${MAIL}`}>{MAIL}</a>
+      <p class="footer-phones">{PHONES.map((phone) => <span>{phone.label} <a href={phone.href}>{phone.text}</a></span>)}</p>
+    </div>
+    <div class="footer-social">
+      <p class="label">{t.social}</p>
+      <ul class="social-inline" aria-label={t.socialLabel}>
+        <li><a href={X} target="_blank" rel="noopener noreferrer">X</a></li>
+        <li><a href={LINKEDIN} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div class="footer-language">
+      <ul class="language-switch" aria-label={t.language}>
+        {languages.map(({ code, short, name }) => (
+          <li>{code === lang ? <span lang={code} aria-label={name} aria-current="true">{short}</span> : <a href={pages[page][code]} lang={code} hreflang={code} aria-label={name}>{short}</a>}</li>
+        ))}
+      </ul>
+    </div>
+    <div class="footer-compliance">
+      <p class="label">{t.compliance}</p>
+      <div class="privacy-marks">
+        {isHome && <div class="privacy-mark iso-seal iso-seal--footer">{/* PROVISIONAL, as in AskDock.astro */}ISO</div>}
+        <img class="privacy-badge" src="images/badges/gdpr.svg" alt="GDPR" width="74" height="74" decoding="async">
+        <img class="privacy-badge" src="images/badges/ccpa-ready.svg" alt="CCPA ready" width="56" height="74" decoding="async">
+      </div>
+      <div class="footer-legal">
+        <a href={pages.privacy[lang]}>{t.privacy}</a>
+        <a href={pages.legal[lang]}>{t.legal}</a>
+      </div>
+    </div>
+  </div>
+</footer>

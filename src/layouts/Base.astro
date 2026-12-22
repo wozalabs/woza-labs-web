@@ -1,0 +1,86 @@
+---
+// <head>, SEO, structured data and footer shared by every page.
+import { pages, type Lang, type PageId } from '@/data/site';
+import SiteFooter from '@/components/SiteFooter.astro';
+interface Props {
+  lang: Lang;
+  page: PageId;
+  meta: { title: string; description: string; keywords: string };
+  heading?: string; // Breadcrumb name, inner pages only.
+  bodyClass?: string;
+}
+const { lang, page, meta, heading, bodyClass } = Astro.props;
+// V1 is a design alternative of the home page, so it points search engines to it.
+const canonicalPage = page === 'v1' ? 'home' : page;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const url = abs(pages[canonicalPage][lang]);
+const root = abs('/');
+const image = abs(`/woza-social-${lang}.jpg`);
+const imageAlt = lang === 'es' ? 'Woza Labs — Deep-tech para la economía real' : 'Woza Labs — Deep-tech for the Physical Economy';
+const locale = { en: 'en_US', es: 'es_ES' };
+const org = { '@id': `${root}#organization` };
+const crumbs = `${url}#breadcrumb`;
+
+const graph: object[] = [
+  {
+    '@type': 'Organization', ...org, name: 'Woza Labs', legalName: 'WOZA LABS, S.L.', url: root,
+    logo: { '@type': 'ImageObject', url: abs('/woza-logo.svg') },
+    email: 'hello@wozalabs.com',
+    sameAs: ['https://x.com/wozalabs/', 'https://www.linkedin.com/company/wozalabs/'],
+  },
+  { '@type': 'WebSite', '@id': `${root}#website`, url: root, name: 'Woza Labs', publisher: org, inLanguage: ['en', 'es'] },
+  {
+    '@type': 'WebPage', '@id': `${url}#webpage`, url, name: meta.title, description: meta.description, inLanguage: lang,
+    isPartOf: { '@id': `${root}#website` }, about: org,
+    ...(heading ? { breadcrumb: { '@id': crumbs } } : { primaryImageOfPage: { '@type': 'ImageObject', url: image }, mainEntity: org }),
+  },
+];
+if (heading) {
+  graph.push({
+    '@type': 'BreadcrumbList', '@id': crumbs,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: lang === 'es' ? 'Inicio' : 'Home', item: abs(pages.home[lang]) },
+      { '@type': 'ListItem', position: 2, name: heading, item: url },
+    ],
+  });
+}
+---
+<!doctype html>
+<html lang={lang} data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{meta.title}</title>
+<meta name="description" content={meta.description}>
+<meta name="keywords" content={meta.keywords}>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href={url}>
+<link rel="alternate" href={abs(pages[canonicalPage].en)} hreflang="en">
+<link rel="alternate" href={abs(pages[canonicalPage].es)} hreflang="es">
+<link rel="alternate" href={abs(pages[canonicalPage].en)} hreflang="x-default">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Woza Labs">
+<meta property="og:title" content={meta.title}>
+<meta property="og:description" content={meta.description}>
+<meta property="og:url" content={url}>
+<meta property="og:locale" content={locale[lang]}>
+<meta property="og:locale:alternate" content={locale[lang === 'es' ? 'en' : 'es']}>
+<meta property="og:image" content={image}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content={imageAlt}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@wozalabs">
+<meta name="twitter:title" content={meta.title}>
+<meta name="twitter:description" content={meta.description}>
+<meta name="twitter:image" content={image}>
+<meta name="twitter:image:alt" content={imageAlt}>
+<script type="application/ld+json" is:inline set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })} />
+<script is:inline>
+  // Before paint, so the saved light theme never flashes dark.
+  try { if (localStorage.getItem('woza-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+</script>
+</head>
+<body class={bodyClass}><slot /><SiteFooter lang={lang} page={page} /><slot name="scripts" /></body>
+</html>

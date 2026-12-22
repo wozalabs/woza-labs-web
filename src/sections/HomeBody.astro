@@ -1,0 +1,39 @@
+---
+// Side menu, sections and question bar: the same in both home designs, apart from small `version` differences.
+import AskDock from '@/components/AskDock.astro';
+import Arrow from '@/components/Arrow.astro';
+import Brand from '@/components/Brand.astro';
+import { JOURNAL, type Lang, type Version } from '@/data/site';
+import { getCopy } from '@/i18n';
+import Cases from './Cases.astro';
+import Companies from './Companies.astro';
+import Contact from './Contact.astro';
+import Press from './Press.astro';
+import Research from './Research.astro';
+import Team from './Team.astro';
+interface Props {
+  lang: Lang;
+  version: Version;
+}
+const { lang, version } = Astro.props;
+const { nav } = getCopy(lang);
+---
+<div class="frame">
+<div class="layout">
+<aside class="site-sidebar"><header><Brand />
+<nav id={version === 'v2' ? 'site-nav' : undefined} aria-label={nav.label}>
+  {nav.links.map((link) => <a href={link.href}>{link.label}</a>)}
+  <a href={JOURNAL} target="_blank" rel="noopener noreferrer">{nav.journal}&nbsp;<Arrow variant="inline" /></a>
+</nav>
+</header></aside>
+<main>
+<slot />
+<Cases lang={lang} />
+<Research lang={lang} version={version} />
+<Companies lang={lang} />
+<Team lang={lang} version={version} />
+<Press lang={lang} />
+<Contact lang={lang} />
+</main>
+</div></div>
+<AskDock lang={lang} />

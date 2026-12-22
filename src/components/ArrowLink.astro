@@ -1,0 +1,11 @@
+---
+// Text link whose arrow moves from the front to the back on hover.
+import type { HTMLAttributes } from 'astro/types';
+import Arrow from './Arrow.astro';
+interface Props extends HTMLAttributes<'a'> {
+  text: string;
+  'data-form'?: string;
+}
+const { text, class: extra, ...rest } = Astro.props;
+---
+<a class:list={['arrow-link', extra]} {...rest}><Arrow variant="lead" /><span class="arrow-text">{text}</span><Arrow variant="trail" /></a>

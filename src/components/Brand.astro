@@ -1,0 +1,8 @@
+---
+interface Props {
+  href?: string;
+  class?: string;
+}
+const { href = '#woza', class: extra } = Astro.props;
+---
+<a aria-label="Woza Labs" class:list={['brand', extra]} href={href}><img class="brand-svg" src="woza-logo.svg" alt="" aria-hidden="true" decoding="async"></a>

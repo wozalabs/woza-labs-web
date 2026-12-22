@@ -1,0 +1,25 @@
+---
+import { getCopy } from '@/i18n';
+import type { Lang } from '@/data/site';
+import ArrowLink from '@/components/ArrowLink.astro';
+interface Props { lang: Lang }
+const t = getCopy(Astro.props.lang).contact;
+---
+<section id="contact" aria-labelledby="contact-title">
+  <div class="section-intro">
+    <h2 id="contact-title">{t.title}</h2>
+  </div>
+  <div class="wc-pair">
+    {t.ways.map((way) => (
+      <article class="wc-block">
+        <p class="wc-kicker">{way.kicker}</p>
+        <div class="wc-body">
+          <h3>{way.title}</h3>
+          <p class="wc-copy">{way.text}</p>
+        </div>
+        <ArrowLink class="wc-link" href={way.href} data-form={way.form} text={way.cta} />
+      </article>
+    ))}
+  </div>
+  <img class="engineering-panorama closing-panorama" src="images/illustrations/closing.png" alt="" aria-hidden="true" decoding="async">
+</section>

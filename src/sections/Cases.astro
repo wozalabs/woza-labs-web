@@ -1,0 +1,18 @@
+---
+import { getCopy } from '@/i18n';
+import type { Lang } from '@/data/site';
+import Arrow from '@/components/Arrow.astro';
+import ArrowLink from '@/components/ArrowLink.astro';
+interface Props { lang: Lang }
+const t = getCopy(Astro.props.lang).cases;
+const link = { target: '_blank', rel: 'noopener noreferrer' };
+---
+<section id="deployed"><div class="technology-head"><p class="label"><span hidden>[ 02 ]  //  </span>{t.label}</p><h2>{t.title}</h2><p class="trusted-intro">{t.text}</p></div>
+<ul class="trusted-list" aria-label={t.listLabel}>
+{t.items.map((item) => {
+  const Tag = item.href ? 'a' : 'div';
+  return <li class="trusted-entry"><Tag class="trusted-item" {...(item.href ? { href: item.href, ...link } : {})}><span class="trusted-brand"><img class={`real-org-logo org-logo--${item.id}`} src={`images/logos/${item.id}.png`} alt={item.name} decoding="async"></span><span class="trusted-copy">{item.text}{item.href && <Fragment>&nbsp;<Arrow /></Fragment>}</span><span class="trusted-sector">{item.sector}</span></Tag></li>;
+})}
+</ul>
+<div class="case-note"><p>{t.nda}<br><ArrowLink href={t.ctaHref} data-form="cases" text={t.cta} /></p></div>
+</section>

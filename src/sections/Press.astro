@@ -1,0 +1,21 @@
+---
+import { getCopy } from '@/i18n';
+import type { Lang } from '@/data/site';
+import Arrow from '@/components/Arrow.astro';
+interface Props { lang: Lang }
+const t = getCopy(Astro.props.lang).press;
+---
+<section class="new-chapter" id="press" aria-labelledby="press-title">
+  <div class="section-intro">
+    <h2 id="press-title">{t.title}</h2>
+    <p>{t.text}</p>
+  </div>
+  <div aria-label={t.mastheadsLabel} class="press-mastheads"><img class="real-org-logo org-logo--esa" src="images/logos/esa.svg" width="173" height="63" alt="ESA" loading="lazy" decoding="async">
+    <img class="real-org-logo org-logo--nasa" src="images/logos/nasa.svg" width="508" height="142" alt="NASA" loading="lazy" decoding="async">
+    <img class="real-org-logo org-logo--google" src="images/logos/google.svg" width="272" height="92" alt="Google" loading="lazy" decoding="async">
+    <img class="real-org-logo org-logo--euronews" src="images/logos/euronews.svg" width="1000" height="119" alt="Euronews" loading="lazy" decoding="async">
+    <img class="real-org-logo org-logo--corriere" src="images/logos/corriere.svg" width="549" height="42" alt="Corriere della Sera" loading="lazy" decoding="async"></div>
+{t.items.map((item) => (
+  <a class="press-row" href={item.href} rel="noopener noreferrer" target="_blank"><span class="y">{item.year}</span><span class="o">{item.outlet}</span><span class="h">{item.title}&nbsp;<Arrow /></span></a>
+))}
+</section>

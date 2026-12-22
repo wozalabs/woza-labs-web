@@ -1,0 +1,8 @@
+---
+import { getCopy } from '@/i18n';
+import type { Lang, Version } from '@/data/site';
+interface Props { lang: Lang; version: Version }
+const { lang, version } = Astro.props;
+const t = getCopy(lang).hero;
+---
+<div class="hero-window"><div class="hero-window-bar" aria-hidden="true"><span class="hero-window-dots"><i></i><i></i><i></i></span><span class="hero-window-label">woza labs<span></span></span></div><div class="hero-window-art"><div class="hero-engraving"><img class="engineering-panorama" src="images/illustrations/hero.png" alt={t.alt} decoding={version === 'v2' ? 'sync' : 'async'} fetchpriority={version === 'v2' ? 'high' : undefined}><div class="hero-pixels" aria-hidden="true"><canvas></canvas></div></div></div><ul aria-label={t.sectorsLabel} class="margin-list">{t.sectors.map((sector) => <li>{sector}</li>)}</ul></div>

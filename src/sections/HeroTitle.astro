@@ -1,0 +1,7 @@
+---
+import { getCopy } from '@/i18n';
+import type { Lang } from '@/data/site';
+const t = getCopy(Astro.props.lang).hero;
+interface Props { lang: Lang }
+---
+<div class="ff"><h1 class="hero-title"><span class="hero-line">{t.line1}</span> <span class="hero-line">{t.before}<em class="hero-word">{t.word}<svg class="hero-oval" focusable="false" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" pathLength="1" d="M34 9C86 -1 168 3 192 22C207 39 162 57 98 56C38 55 5 46 8 30C11 15 48 6 84 4"></path></svg></em>{t.after}</span></h1></div>

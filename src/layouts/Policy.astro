@@ -1,0 +1,41 @@
+---
+// Legal notice and privacy policy.
+import '@/styles/styles.css';
+import Arrow from '@/components/Arrow.astro';
+import ArrowLink from '@/components/ArrowLink.astro';
+import Brand from '@/components/Brand.astro';
+import TopTools from '@/components/TopTools.astro';
+import { JOURNAL, pages, type Lang } from '@/data/site';
+import { getPolicies } from '@/i18n';
+import Base from './Base.astro';
+interface Props {
+  lang: Lang;
+  page: 'legal' | 'privacy';
+}
+const { lang, page } = Astro.props;
+const t = getPolicies(lang)[page];
+const home = pages.home[lang];
+const other = pages[page === 'legal' ? 'privacy' : 'legal'][lang];
+const number = (index: number) => String(index + 1).padStart(2, '0');
+---
+<Base lang={lang} page={page} meta={t.meta} heading={t.heading} bodyClass="policy-page">
+<TopTools lang={lang} />
+<div class="frame">
+  <div class="layout">
+<aside class="site-sidebar"><header><Brand href={`${home}#woza`} />
+<a class="policy-back" href={home}>{t.back}</a><details class="policy-index" open><summary>{t.index}</summary><nav aria-label={t.indexLabel} class="policy-nav">{t.sections.map((section, i) => <a href={`#clause-${number(i)}`}><small>{number(i)}</small>{section.nav}</a>)}</nav></details><div class="tools"><div class="header-links"><a href={JOURNAL} target="_blank" rel="noopener noreferrer">{t.journal}&nbsp;<Arrow variant="inline" /></a></div></div>
+</header></aside>
+<main id="main"><article class="policy-document" aria-labelledby="policy-title"><div class="policy-intro" id="policy-top"><h1 id="policy-title">{t.heading}</h1></div>
+{t.sections.map((section, i) => (
+  <section aria-labelledby={`heading-${number(i)}`} class="policy-section" id={`clause-${number(i)}`}><h2 id={`heading-${number(i)}`}>{section.title}</h2><div class="policy-copy" set:html={section.html} /></section>
+))}<div class="policy-end"><a href={home}>{t.back}</a><ArrowLink href={other} text={t.other} /></div></article>
+</main>
+  </div>
+</div>
+<Fragment slot="scripts">
+  <script>
+    import '@/scripts/main.js';
+    import '@/scripts/form.js';
+  </script>
+</Fragment>
+</Base>

@@ -44,6 +44,10 @@ public/images/  Illustrations, logos, team photos, compliance badges
 
 The contact form's copy is in `src/scripts/form.js`.
 
+## Preview
+
+Every push to `main` publishes to https://wozalabs.github.io/woza-labs-web/ (`.github/workflows/deploy.yml`), hidden from search engines. One-time setup: Settings > Pages > Source = GitHub Actions.
+
 ## Before launch
 
 - [ ] Choose V1 or V2 and remove the other (steps in `src/layouts/HomeV1.astro`).

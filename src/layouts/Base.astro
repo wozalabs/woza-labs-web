@@ -15,6 +15,8 @@ const canonicalPage = page === 'v1' ? 'home' : page;
 const abs = (path: string) => new URL(path, Astro.site).href;
 const url = abs(pages[canonicalPage][lang]);
 const root = abs('/');
+// The GitHub Pages preview stays out of search results.
+const robots = import.meta.env.PUBLIC_NOINDEX === 'true' ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
 const image = abs(`/woza-social-${lang}.jpg`);
 const imageAlt = lang === 'es' ? 'Woza Labs — Deep-tech para la economía real' : 'Woza Labs — Deep-tech for the Physical Economy';
 const locale = { en: 'en_US', es: 'es_ES' };
@@ -53,7 +55,7 @@ if (heading) {
 <title>{meta.title}</title>
 <meta name="description" content={meta.description}>
 <meta name="keywords" content={meta.keywords}>
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content={robots}>
 <link rel="canonical" href={url}>
 <link rel="alternate" href={abs(pages[canonicalPage].en)} hreflang="en">
 <link rel="alternate" href={abs(pages[canonicalPage].es)} hreflang="es">

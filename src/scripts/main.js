@@ -333,7 +333,7 @@
     });
   }
 
-  const languageLinks = [...document.querySelectorAll('.language-switch a:not([aria-current])')];
+  const languageLinks = [...document.querySelectorAll('body:not(.not-found) .language-switch a:not([aria-current])')];
   languageLinks.forEach(link => link.addEventListener('click', event => {
     try { localStorage.setItem('woza-language', link.hreflang); } catch (e) {}
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

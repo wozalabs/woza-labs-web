@@ -1,0 +1,34 @@
+---
+// Shown for any address that does not exist, so it speaks both languages.
+import '@/styles/styles.css';
+import ArrowLink from '@/components/ArrowLink.astro';
+import Brand from '@/components/Brand.astro';
+import TopTools from '@/components/TopTools.astro';
+import { pages } from '@/data/site';
+import Base from '@/layouts/Base.astro';
+
+const meta = { title: 'Woza Labs | Page not found', description: 'This page doesn’t exist or has moved.', keywords: 'Woza Labs' };
+const messages = [
+  { lang: 'en', title: 'Page not found', text: 'The page you’re looking for doesn’t exist or has moved.', link: 'Back to home' },
+  { lang: 'es', title: 'Página no encontrada', text: 'La página que buscas no existe o se ha movido.', link: 'Volver al inicio' },
+] as const;
+---
+<Base lang="en" page="notFound" meta={meta} bodyClass="policy-page not-found">
+<TopTools lang="en" />
+<div class="frame">
+  <div class="layout">
+<aside class="site-sidebar"><header><Brand href={`${pages.home.en}#woza`} /></header></aside>
+<main id="main"><article class="policy-document" aria-labelledby="policy-title"><div class="policy-intro"><h1 id="policy-title">404</h1></div>
+{messages.map((message) => (
+  <section class="policy-section" lang={message.lang}><h2>{message.title}</h2><div class="policy-copy"><p>{message.text}</p><p><ArrowLink href={pages.home[message.lang]} text={message.link} /></p></div></section>
+))}</article>
+</main>
+  </div>
+</div>
+<Fragment slot="scripts">
+  <script>
+    import '@/scripts/main.js';
+    import '@/scripts/form.js';
+  </script>
+</Fragment>
+</Base>

@@ -6,6 +6,8 @@
 const ENDPOINT = '';
 const MAIL = 'hello@wozalabs.com';
 const es = document.documentElement.lang.startsWith('es');
+// Longest text accepted in each field. This guides visitors; the server behind ENDPOINT must apply the same limits.
+const MAX = { name: 100, email: 254, extra: 200, message: 1500 };
 const T = es ? {
   name: 'Nombre', email: 'Correo', message: 'Mensaje', optional: 'opcional', send: 'Enviar', sending: 'Enviando…', close: 'Cerrar',
   privacy: 'Trataremos tus datos según nuestra <a href="privacy_es.html" target="_blank">política de privacidad</a>.',
@@ -49,10 +51,10 @@ dialog.innerHTML = `
 <p class="cf-kicker"></p>
 <h2 id="cf-title" tabindex="-1"></h2>
 <form novalidate>
-  ${field('name', '<input id="cf-name" name="name" type="text" autocomplete="name">')}
-  ${field('email', '<input id="cf-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false">')}
-  ${field('extra', '<input id="cf-extra" name="extra" type="text">')}
-  ${field('message', '<textarea id="cf-message" name="message" rows="3"></textarea>')}
+  ${field('name', `<input id="cf-name" name="name" type="text" maxlength="${MAX.name}" autocomplete="name">`)}
+  ${field('email', `<input id="cf-email" name="email" type="email" maxlength="${MAX.email}" autocomplete="email" autocapitalize="none" spellcheck="false">`)}
+  ${field('extra', `<input id="cf-extra" name="extra" type="text" maxlength="${MAX.extra}">`)}
+  ${field('message', `<textarea id="cf-message" name="message" rows="3" maxlength="${MAX.message}"></textarea><p class="cf-count" hidden></p>`)}
   <div class="cf-trap" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
   <p class="cf-fail" role="alert"></p>
   <div class="cf-foot"><button class="arrow-link cf-send" type="submit">${arrow('lead')}<span class="arrow-text">${T.send}</span>${arrow('trail')}</button><p class="cf-privacy">${T.privacy}</p></div>
@@ -85,8 +87,18 @@ const setError = (id, show) => {
   if (show) { inputs[id].setAttribute('aria-invalid', 'true'); inputs[id].setAttribute('aria-describedby', error.id); }
   else inputs[id].removeAttribute('aria-describedby');
 };
+// Characters used, shown once the message is four fifths full.
+const count = $('.cf-count');
+const showCount = () => {
+  const used = inputs.message.value.length;
+  count.hidden = used < MAX.message * .8;
+  if (used >= MAX.message) count.setAttribute('aria-live', 'polite'); // spoken only at the limit
+  else count.removeAttribute('aria-live');
+  count.textContent = `${used} / ${MAX.message}`;
+};
 const isValid = id => {
   const value = inputs[id].value.trim();
+  if (value.length > MAX[id]) return false;
   if (id === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
   if (id === 'extra' && kind === 'team' && value) return /^\S+\.\S{2,}$/.test(value);
   return !required.includes(id) || value !== '';
@@ -117,10 +129,14 @@ const open = trigger => {
 };
 const finish = (heading, html) => {
   form.reset();
+  showCount();
   form.hidden = true;
   title.textContent = heading;
   done.innerHTML = html;
   done.hidden = false;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const part of [title, done]) part.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)' });
+  }
   title.focus();
 };
 
@@ -140,7 +156,7 @@ triggers.forEach(trigger => trigger.addEventListener('click', event => {
 const leave = () => {
   if (dialog.classList.contains('is-leaving')) return;
   dialog.classList.add('is-leaving');
-  const slide = dialog.getAnimations().filter(animation => animation.animationName === 'cf-out');
+  const slide = dialog.getAnimations().filter(animation => animation.transitionProperty === 'transform');
   Promise.allSettled(slide.map(animation => animation.finished)).then(() => {
     dialog.close();
     dialog.classList.remove('is-leaving');
@@ -159,6 +175,8 @@ dialog.addEventListener('close', () => { freeze(false); (opener?.offsetParent ? 
 for (const id in inputs) {
   inputs[id].addEventListener('input', () => { if (inputs[id].hasAttribute('aria-invalid') && isValid(id)) setError(id, false); });
 }
+
+inputs.message.addEventListener('input', showCount);
 
 form.addEventListener('submit', async event => {
   event.preventDefault();

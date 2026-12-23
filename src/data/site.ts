@@ -16,10 +16,12 @@ export const OFFICES = {
   so: { map: 'https://www.google.com/maps/search/?api=1&query=Parke+Mikeletegi+53%2C+20009+Donostia', lines: ['Parke Mikeletegi 53', '20009, Gipuzkoa'] },
 };
 
-export type PageId = 'home' | 'v1' | 'legal' | 'privacy';
+export type PageId = 'home' | 'v1' | 'legal' | 'privacy' | 'notFound';
 export const pages: Record<PageId, Record<Lang, string>> = {
   home: { en: './', es: 'index_es.html' },
   v1: { en: 'v1.html', es: 'v1_es.html' },
   legal: { en: 'legal.html', es: 'legal_es.html' },
   privacy: { en: 'privacy.html', es: 'privacy_es.html' },
+  // The 404 page is in both languages; its language links lead to each home.
+  notFound: { en: './', es: 'index_es.html' },
 };

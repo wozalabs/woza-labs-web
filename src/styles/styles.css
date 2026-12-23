@@ -286,7 +286,7 @@ html[data-theme=dark] .org-logo { filter:none;opacity:.9 }
 @media (max-width:650px) {
   main > section:is(#woza,#deployed,#companies,#method) { min-height:0; }
 }
-nav a { border-bottom:0;padding:8px 10px;margin:0 -10px;border-radius:6px;transition:background-color .18s,color .18s }
+nav a { border-bottom:0;padding:8px 10px;margin:0 -10px;transition:background-color .18s,color .18s }
 nav a.active { background:color-mix(in srgb,var(--fg) 9%,var(--bg));color:var(--fg) }
 .new-chapter { min-height:calc(100svh - var(--header-height,80px));padding:55px 0 }
 .people-grid small { color:var(--muted) }
@@ -452,7 +452,6 @@ html[data-theme=dark] nav a.active,html[data-theme=dark] nav a:hover { color:var
   height: 24px;
   margin-right: 8px;
   border: 1px solid var(--line);
-  border-radius: 6px;
   background: color-mix(in srgb, var(--fg) 5%, var(--bg));
   overflow: hidden;
 }
@@ -630,14 +629,16 @@ html[data-theme=dark] { --art-tone: 96.078431%; }
   --section-space: 96px; /* between sections */
   --content-gap: 40px;   /* section introduction to its content */
   --note-gap: 32px;      /* content to its closing note */
+  --safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* notch, with the phone on its side */
+  --safe-bottom: env(safe-area-inset-bottom, 0px); /* home bar of the iPhone */
   --label-size: 12px;    /* every small label: always with --muted */
   --title-leading: 32px;
 }
 @media (max-width: 1100px) {
-  :root { --sidebar-gap: 48px; --page-inset: 40px; --section-space: 80px; }
+  :root { --sidebar-gap: 48px; --page-inset: max(40px, var(--safe-x)); --section-space: 80px; }
 }
 @media (max-width: 760px) {
-  :root { --page-inset: 24px; --page-top: 24px; --section-space: 48px; --content-gap: 32px; --title-leading: 24px; }
+  :root { --page-inset: max(24px, var(--safe-x)); --page-top: 24px; --section-space: 48px; --content-gap: 32px; --title-leading: 24px; }
 }
 
 html {
@@ -763,16 +764,15 @@ body:not(.policy-page) .site-sidebar nav a { color: var(--fg); transition: opaci
 .nav-journal .draw-arrow path { stroke-dashoffset: 0; }
 body:not(.policy-page) .site-sidebar nav .nav-contact {
   margin-top: 8px;
-  padding: 3px 12px;
+  padding: 7px 16px; /* 40px tall with its border */
   border: 1px solid var(--line);
-  border-radius: 4px;
-  background: linear-gradient(color-mix(in srgb, var(--fg) var(--sweep), transparent) 0 0) right / 0 100% no-repeat border-box;
+  background: linear-gradient(color-mix(in srgb, var(--fg) var(--sweep), transparent) 0 0) right / 0 100% no-repeat border-box var(--bg); /* solid, so the dots around the pointer stay behind it */
   opacity: 1 !important;
 }
 /* Fills from the left and empties to the right, like the highlight on the text links. */
 body:not(.policy-page) .site-sidebar nav .nav-contact:is(:hover, :focus-visible) { background-position: left; background-size: 100% 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.policy-page) .site-sidebar nav .nav-contact { transition: background-size .55s cubic-bezier(.65,0,.35,1); }
+  body:not(.policy-page) .site-sidebar nav .nav-contact { transition: background-size .55s cubic-bezier(.65,0,.35,1), scale .15s cubic-bezier(.23,1,.32,1); }
 }
 
 /* Top right, level with the logo: version and theme (and contact, on the legal pages). */
@@ -917,7 +917,6 @@ body:not(.policy-page) .site-sidebar nav .nav-contact:is(:hover, :focus-visible)
 #woza .hero-window-dots i {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
   background: var(--line);
 }
 #woza .hero-window-label {
@@ -970,7 +969,7 @@ body:not(.policy-page) .site-sidebar nav .nav-contact:is(:hover, :focus-visible)
   line-height: 1.5;
 }
 @media (max-width: 1100px) { .site-footer { --footer-end: 24px; } }
-@media (max-width: 760px) { .site-footer { --footer-end: 16px; } }
+@media (max-width: 760px) { .site-footer { --footer-end: max(16px, var(--safe-bottom)); } }
 .ask-dock + .site-footer { position: relative; z-index: 41; padding-top: 48px; } /* room for the question bar resting above */
 .frame:has(#contact) > .layout { padding-bottom: min(64px, var(--section-space)); }
 
@@ -1060,7 +1059,7 @@ body:not(.policy-page) .site-sidebar nav .nav-contact:is(:hover, :focus-visible)
     align-items: stretch;
     gap: 0;
     margin: 0;
-    padding: 0 var(--page-inset) calc(24px + var(--air));
+    padding: 0 var(--page-inset) calc(24px + var(--air) + var(--safe-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
     background: var(--bg);
@@ -1597,7 +1596,6 @@ html[lang="en"] #woza :is(.ff, .hero-window) { --title-ems: 11.3; }
   width: 32px;
   height: 32px;
   border: 1px solid var(--line);
-  border-radius: 50%;
   color: var(--fg);
   font-size: 10px;
   font-weight: 500;
@@ -1723,11 +1721,11 @@ html[lang="en"] #woza :is(.ff, .hero-window) { --title-ems: 11.3; }
   #woza .ff h1.hero-title { text-wrap: wrap; }
 }
 
-/* Suggested-questions bar */
+/* Suggested-questions bar. The only rounded piece of the site, so it reads as a chat. */
 /* Sticks to the bottom of the window and comes to rest just above the footer. */
 /* Same columns as the page, so the bar is centred on the content. */
-.ask-dock{--ask-bottom:min(40px,var(--page-inset));position:sticky;bottom:var(--ask-bottom);z-index:40;display:grid;grid-template-columns:var(--sidebar-width) minmax(0,var(--reading-width));column-gap:var(--sidebar-gap);box-sizing:border-box;width:100%;max-width:var(--page-width);margin-inline:auto;padding-inline:var(--page-inset);pointer-events:none}
-@media (max-width:760px){.ask-dock{grid-template-columns:minmax(0,var(--reading-width));padding-inline:16px;justify-content:center}}
+.ask-dock{--ask-bottom:max(min(40px,var(--page-inset)),var(--safe-bottom));position:sticky;bottom:var(--ask-bottom);z-index:40;display:grid;grid-template-columns:var(--sidebar-width) minmax(0,var(--reading-width));column-gap:var(--sidebar-gap);box-sizing:border-box;width:100%;max-width:var(--page-width);margin-inline:auto;padding-inline:var(--page-inset);pointer-events:none}
+@media (max-width:760px){.ask-dock{grid-template-columns:minmax(0,var(--reading-width));padding-inline:max(16px,var(--safe-x));justify-content:center}}
 /* The same fade at the top, only as tall as the margin above the titles; the menu stays over it. */
 .frame:has(~ .ask-dock)::before{content:"";position:fixed;z-index:30;inset:0 0 auto;height:calc(var(--page-top) + 8px);background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 90%,transparent),transparent);pointer-events:none}
 .frame:has(~ .ask-dock) .site-sidebar{z-index:31}
@@ -1742,16 +1740,16 @@ html[lang="en"] #woza :is(.ff, .hero-window) { --title-ems: 11.3; }
   --card: color-mix(in srgb, var(--fg) 4%, var(--bg));
   position:relative;grid-column:-2 / -1;justify-self:center;pointer-events:auto;
   /* Below 1180px. Closed, it spans the three middle columns of the team grid; open, it grows to 560px. */
-  width:max(calc((100% - 64px) * .6 + 32px),min(100%,424px));transition:width .4s cubic-bezier(.65,0,.35,1),opacity .24s ease,transform .24s ease,visibility .24s}
+  width:max(calc((100% - 64px) * .6 + 32px),min(100%,424px));transition:width .2s cubic-bezier(.65,0,.35,1),opacity .24s ease,transform .24s ease,visibility .24s}
 .ask.open{width:min(560px,100%)}
-.ask-b{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;height:48px;padding:0 8px 0 16px;background:var(--bg);border:1px solid var(--cb);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.07);cursor:pointer;color:var(--t3);font-size:15px;transition:border-color .2s}
+.ask-b{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;height:48px;padding:0 7px 0 24px;background:var(--bg);border:1px solid var(--cb);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.07);cursor:pointer;color:var(--t3);font-size:15px;transition:border-color .2s}
 .ask-b:hover,.ask.open .ask-b{border-color:var(--ln)}
 .ask .ask-b.ask-b:focus-visible{outline:1px solid var(--muted);outline-offset:-1px} /* keyboard focus: visible, but thin and grey */
 .ask-b .tx{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:clip;color:var(--fg)}
 .ask-car{display:inline-block;width:1.5px;height:15px;margin-left:2px;vertical-align:-2px;background:var(--fg);animation:askbl 1s steps(1) infinite}
 @keyframes askbl{50%{opacity:0}}
 .ask-kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 8px;box-sizing:border-box;border:1px solid var(--cb);border-radius:6px;font:12px/1 Montreal,sans-serif;color:var(--t3)}
-.ask-k{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--fg);color:var(--bg);font-size:14px;transition:transform .25s}
+.ask-k{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--fg);color:var(--bg);font-size:14px;transition:transform .25s,scale .15s cubic-bezier(.23,1,.32,1)}
 .ask.open .ask-k{transform:rotate(180deg)}
 .ask-k .draw-arrow{position:static;margin:0;font-size:15px} /* same size and stroke as the text links */
 .ask-k .draw-arrow path{stroke-dashoffset:0}
@@ -1760,13 +1758,18 @@ html[lang="en"] #woza :is(.ff, .hero-window) { --title-ems: 11.3; }
   :is(.ask-k:hover,.ask-b:focus-visible .ask-k) .draw-arrow path{animation:arrow-redraw-head .75s cubic-bezier(.65,0,.35,1)}
   :is(.ask-k:hover,.ask-b:focus-visible .ask-k) .draw-arrow path:first-child{animation-name:arrow-redraw-shaft}
 }
-.ask-p{position:absolute;inset:auto 0 calc(100% + 8px);padding:8px;background:var(--bg);border:1px solid var(--cb);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.07);max-height:min(60vh,440px);overflow:auto;animation:askin .26s cubic-bezier(.2,.7,.2,1) .28s backwards}
+.ask-p{position:absolute;inset:auto 0 calc(100% + 8px);padding:8px;background:var(--bg);border:1px solid var(--cb);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.07);max-height:min(60vh,440px);overflow:auto;animation:askin .18s cubic-bezier(.23,1,.32,1) backwards}
 @keyframes askin{from{opacity:0;transform:translateY(6px)}}
 .ask-h{margin:0;padding:8px 16px;font-size:var(--label-size);line-height:1.5;color:var(--muted)}
-.ask-contact{margin:8px 16px 0;padding:16px 0 8px;border-top:1px solid var(--cb);font-size:15px;line-height:24px}
-.ask-contact a{color:var(--fg)}
+.ask-contact{margin-top:8px;padding-top:8px;font-size:15px;line-height:24px}
+.ask-contact::before{content:"";display:block;margin:0 16px 8px;border-top:1px solid var(--cb)}
+/* A row like the questions above: the whole width is the link, with the same background on hover and the arrow at the end. */
+#askContact{display:flex;padding:8px 16px;border-radius:8px;background:none;color:var(--fg);transition:none}
+#askContact:is(:hover,:focus-visible){background:var(--card)}
+#askContact:focus-visible{outline-offset:-2px}
+#askContact .arrow-trail{margin-left:auto}
 .ask-q button{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:16px;width:100%;padding:8px 16px;border-radius:8px;font-size:15px;line-height:24px;color:var(--fg);cursor:pointer}
-.ask-q .n{flex:none;width:16px;font-size:12px;color:var(--t3);transition:color .2s}.ask-q .t{flex:1}
+.ask-q .n{flex:none;width:16px;font-size:12px;line-height:1;color:var(--t3);transition:color .2s}.ask-q .t{flex:1}
 .ask-q button:hover .n{color:var(--fg)}
 .ask-q button:hover,.ask-q button:focus-visible{background:var(--card)}
 .ask-a{padding:8px 16px}
@@ -1780,7 +1783,10 @@ html[lang="en"] #woza :is(.ff, .hero-window) { --title-ems: 11.3; }
 .ask-act button{all:unset;cursor:pointer;color:var(--t3)}
 .ask-act button:hover{color:var(--fg)}
 @media (prefers-reduced-motion:reduce){.ask{transition:none}.ask-p,.ask-car,.ask-dots i{animation:none}.ask-act{transition:none}}
-@media (max-width:600px){.ask-kbd{display:none}.ask-p{animation-delay:0s}} /* the bar is already full width there */
+@media (max-width:600px){.ask-kbd{display:none}}
+@media (max-width:379px){.ask-b{padding-left:16px}.ask-b .tx{font-size:13px}} /* the longest questions still fit */
+@media (min-width:601px) and (max-width:1179px){.ask-p{animation-delay:.14s}} /* the bar widens first; at other sizes it keeps its width */
+.ask[data-instant],.ask[data-instant] :is(.ask-p,.ask-k){animation:none;transition:none} /* opened or closed from the keyboard */
 .ask :is(button,a):focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
 .ask a:focus-visible{outline-offset:3px}
 
@@ -1900,7 +1906,8 @@ html[lang="en"] #woza :is(.ff, .hero-window) { --title-ems: 11.3; }
   height: 100dvh;
   max-height: none;
   margin: 0;
-  padding: var(--page-top) var(--cf-inset);
+  --cf-right: max(var(--cf-inset), env(safe-area-inset-right, 0px));
+  padding: var(--page-top) var(--cf-right) max(var(--page-top), 8px + var(--safe-bottom)) var(--cf-inset);
   overflow: hidden auto;
   border: 0;
   background: var(--bg);
@@ -1915,7 +1922,7 @@ html[data-theme="dark"] .cf-veil { background: rgba(0,0,0,.5); }
 .cf [hidden] { display: none; }
 .cf-kicker { margin: 0 48px 32px 0; color: var(--muted); font-size: var(--label-size); line-height: 1.5; }
 .cf h2 { margin: 0 0 32px; font-family: inherit; font-size: var(--editorial-title-size); font-weight: 400; line-height: 1.4; letter-spacing: 0; text-wrap: balance; outline: 0; }
-.cf-close { all: unset; position: absolute; top: calc(var(--page-top) - 11px); right: calc(var(--cf-inset) - 14px); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--muted); cursor: pointer; }
+.cf-close { all: unset; position: absolute; top: calc(var(--page-top) - 11px); right: calc(var(--cf-right) - 14px); display: grid; place-items: center; width: 40px; height: 40px; color: var(--muted); cursor: pointer; }
 .cf-close:hover { color: var(--fg); }
 .cf-close:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
 .cf-close svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.2; }
@@ -1944,6 +1951,7 @@ html[data-theme="dark"] .cf-veil { background: rgba(0,0,0,.5); }
 .cf-field :is(input, textarea)[aria-invalid] { border-color: var(--fg); }
 .cf-field input:-webkit-autofill { -webkit-text-fill-color: var(--fg); box-shadow: inset 0 0 0 99px var(--bg); }
 .cf-error { margin: 8px 0 0; color: var(--fg); font-size: var(--label-size); line-height: 1.4; }
+.cf-count { margin: 8px 0 0; color: var(--muted); font-size: var(--label-size); line-height: 1.4; font-variant-numeric: tabular-nums; }
 .cf-fail { margin: 0; font-size: 13px; line-height: 1.5; }
 .cf-fail:empty { display: none; }
 .cf-trap { position: absolute; left: -9999px; }
@@ -1959,16 +1967,17 @@ html[data-theme="dark"] .cf-veil { background: rgba(0,0,0,.5); }
 .cf-direct > a { margin-right: 50%; } /* the phones go together on the next line */
 .cf-done { margin: -32px 0 0; color: var(--muted); font-size: var(--description-size); line-height: var(--description-leading); }
 @media (prefers-reduced-motion: no-preference) {
-  .cf[open] { animation: cf-slide .48s cubic-bezier(.2,.7,.2,1); }
-  .cf-veil { animation: cf-veil .48s ease; }
-  .cf[open].is-leaving { animation: cf-out .32s cubic-bezier(.4,0,.8,.4) forwards; }
-  .cf.is-leaving + .cf-veil { animation: cf-veil-out .32s ease forwards; }
+  /* Transitions, so closing it while it is still coming in turns back from where it is. */
+  .cf { transition: transform .4s cubic-bezier(.32,.72,0,1); }
+  .cf-veil { transition: opacity .4s ease; }
+  .cf.is-leaving, .cf.is-leaving + .cf-veil { transition-duration: .24s; }
+  .cf.is-leaving { transform: translateX(100%); }
+  .cf.is-leaving + .cf-veil { opacity: 0; }
+  @starting-style {
+    .cf[open] { transform: translateX(100%); }
+    .cf-veil { opacity: 0; }
+  }
 }
-@keyframes cf-slide { from { transform: translateX(100%); } }
-@keyframes cf-veil { from { opacity: 0; } }
-/* Their own names: reusing the ones above would not start them again. */
-@keyframes cf-out { to { transform: translateX(100%); } }
-@keyframes cf-veil-out { to { opacity: 0; } }
 @media (max-width: 600px) {
   .cf { --cf-inset: 24px; width: min(400px, calc(100% - 48px)); overscroll-behavior: contain; }
   .cf-field :is(input, textarea) { font-size: 16px; } /* below 16px, iOS zooms in on focus */
@@ -2028,3 +2037,16 @@ html[data-theme="dark"] .cf-veil { background: rgba(0,0,0,.5); }
 .version-switch [aria-current] { color: var(--fg); }
 @media (max-width: 760px) { .version-switch { margin: 0; } }
 @media (max-width: 379px) { .version-switch { display: none; } }
+
+/* Buttons give a little under the finger or the pointer. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle, .menu-btn, .cf-close { transition: scale .15s cubic-bezier(.23,1,.32,1); }
+  :is(.nav-contact, .theme-toggle, .menu-btn, .cf-close):active, .ask-b:active .ask-k { scale: .97; }
+}
+
+/* Small links and buttons can be pressed a little beyond what is drawn, without moving anything. */
+:is(.theme-toggle, .cf-send, .footer-grid a, .cf-direct a, .version-switch a, .ask-act a, .ask-act button) { position: relative; }
+:is(.theme-toggle, .cf-send, .footer-grid a, .cf-direct a, .version-switch a, .ask-act a, .ask-act button)::after { content: ""; position: absolute; inset: -4px; }
+button.theme-toggle::after { inset: -6px -4px; } /* 44px tall, like the menu button */
+:is(.cf-send, .ask-act a, .ask-act button)::after { inset: -10px -8px; }
+.version-switch a::after { inset: -13px -4px -13px -12px; }

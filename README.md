@@ -25,7 +25,10 @@ Node `>=22.23.4` (see `.nvmrc`).
 | Home (V2, current) | `/` | `/index_es.html` |
 | Home (V1, under review) | `/v1.html` | `/v1_es.html` |
 | Legal notice | `/legal.html` | `/legal_es.html` |
+| Not found | `/404.html`, in both languages | |
 | Privacy policy | `/privacy.html` | `/privacy_es.html` |
+
+`sitemap-index.xml` is generated on build with every page except V1 and the 404. `public/robots.txt` points to it.
 
 ## Structure
 
@@ -55,6 +58,6 @@ Every push to `main` publishes to https://wozalabs.github.io/woza-labs-web/ (`.g
 - [ ] Replace the provisional "ISO" seal with the official mark, or remove it (`SiteFooter.astro`).
 - [ ] License the Ashcroft font: the files in use are the trial version (`AshcroftTest-*`).
 - [ ] Add `public/woza-social-en.jpg` and `public/woza-social-es.jpg` (1200 × 630); the share tags already point to them.
-- [ ] Set `ENDPOINT` in `src/scripts/form.js`. While empty, "Send" opens the visitor's email app.
+- [ ] Set `ENDPOINT` in `src/scripts/form.js`. While empty, "Send" opens the visitor's email app. Repeat the `MAX` length limits and add a rate limit on the server: the ones in the browser can be skipped.
 - [ ] Add the Plausible script: the privacy policy describes it, but the site does not load it.
 - [ ] Add a favicon.

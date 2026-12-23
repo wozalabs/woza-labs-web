@@ -36,7 +36,7 @@ const languages = [
       <p class="label">{t.language}</p>
       <ul class="language-switch" aria-label={t.language}>
         {languages.map(({ code, short, name }) => (
-          <li>{code === lang ? <span lang={code} aria-label={name} aria-current="true">{short}</span> : <a href={pages[page][code]} lang={code} hreflang={code} aria-label={name}>{short}</a>}</li>
+          <li>{code === lang && page !== 'notFound' ? <span lang={code} aria-label={name} aria-current="true">{short}</span> : <a href={pages[page][code]} lang={code} hreflang={code} aria-label={name}>{short}</a>}</li>
         ))}
       </ul>
     </div>

@@ -123,7 +123,7 @@ const rotate=()=>{clearTimeout(rt);if(!panel.hidden)return;const q=QA[ri][0];
  if(!rdel){rc++;rot.textContent=q.slice(0,rc);if(rc>=q.length){rdel=true;rt=setTimeout(rotate,1900);return}rt=setTimeout(rotate,38)}
  else{rc--;rot.textContent=q.slice(0,rc);if(rc<=0){rdel=false;ri=(ri+1)%QA.length;rt=setTimeout(rotate,350);return}rt=setTimeout(rotate,16)}};
 if(RMq)rot.textContent=QA[0][0];else rotate();
-const open=v=>{ask.classList.toggle('open',v);panel.hidden=!v;btn.setAttribute('aria-expanded',v);if(v){clearTimeout(rt);rot.textContent=prompt;showList();qbox.querySelector('button').focus()}else{stop();rc=0;rdel=false;rot.textContent='';if(RMq)rot.textContent=QA[0][0];else rt=setTimeout(rotate,300)}};
+const open=(v,instant=false)=>{ask.toggleAttribute('data-instant',instant);ask.classList.toggle('open',v);panel.hidden=!v;btn.setAttribute('aria-expanded',v);if(v){clearTimeout(rt);rot.textContent=prompt;showList();qbox.querySelector('button').focus()}else{stop();rc=0;rdel=false;rot.textContent='';if(RMq)rot.textContent=QA[0][0];else rt=setTimeout(rotate,300)}};
 const showList=()=>{stop();ans.hidden=true;list.hidden=false};
 const answer=i=>{const [q,a,h]=QA[i];if(panel.hidden)open(true);list.hidden=true;ans.hidden=false;qq.textContent=q;go.setAttribute('href',h);goText.textContent=i===OFFICES?places:goLabel;current=i;stop();act.inert=true;act.classList.remove('in');qq.focus();
  if(RMq){aa.textContent=a;act.inert=false;act.classList.add('in');return}
@@ -131,14 +131,14 @@ const answer=i=>{const [q,a,h]=QA[i];if(panel.hidden)open(true);list.hidden=true
  tm=setTimeout(()=>{const txt=document.createTextNode(''),car=document.createElement('i');car.className='ask-car';aa.textContent='';aa.append(txt,car);
   const w=a.split(' ');let n=0;tm=setInterval(()=>{n++;txt.data=w.slice(0,n).join(' ')+' ';if(n>=w.length){stop();act.inert=false;act.classList.add('in');tm=setTimeout(()=>car.remove(),1600)}},26)},520)};
 QA.forEach(([q],i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<span class="n">0${i+1}</span><span class="t"></span><svg class="draw-arrow draw-arrow--inline" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 6H12"/><path pathLength="1" d="M12 6 7.5 1.5"/><path pathLength="1" d="M12 6 7.5 10.5"/></svg>`;b.querySelector('.t').textContent=q;b.addEventListener('click',()=>answer(i));qbox.append(b)});
-btn.addEventListener('click',()=>open(panel.hidden));
+btn.addEventListener('click',e=>open(panel.hidden,e.detail===0)); // detail is 0 when pressed with the keyboard
 $('askBack').addEventListener('click',()=>{showList();qbox.querySelector('button').focus()});
 $('askContact').addEventListener('click',()=>open(false)); // the form opens over the page (form.js)
 go.addEventListener('click',e=>{if(current===OFFICES&&window.wozaOffices){e.preventDefault();open(false);window.wozaOffices(go);return}
  const light=()=>spotlight(current);open(false);if(window.wozaGlide&&window.wozaGlide(go.hash,light))e.preventDefault();else light()});
 addEventListener('keydown',e=>{const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))||e.metaKey||e.ctrlKey||e.altKey)return;
- if(e.key==='Escape'&&!panel.hidden){open(false);btn.focus()}
- else if(e.key==='/'&&panel.hidden){e.preventDefault();open(true)}
+ if(e.key==='Escape'&&!panel.hidden){open(false,true);btn.focus()}
+ else if(e.key==='/'&&panel.hidden){e.preventDefault();open(true,true)}
  else if(!panel.hidden&&/^[1-7]$/.test(e.key)){e.preventDefault();answer(+e.key-1)}});
 document.addEventListener('click',e=>{if(!panel.hidden&&!ask.contains(e.target))open(false)});
 })();

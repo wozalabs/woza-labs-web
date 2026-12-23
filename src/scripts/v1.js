@@ -2,7 +2,7 @@
   const root = document.documentElement;
   const button = document.getElementById('theme');
 
-  const links = [...document.querySelectorAll('aside nav a')];
+  const links = [...document.querySelectorAll('aside nav > a')];
   const sections = links.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
   const syncTheme = () => button.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
   syncTheme();
@@ -18,7 +18,8 @@
   // Travels to a section of this page instead of jumping. Any gesture of the visitor takes over.
   let glide = 0;
   const stopGlide = () => { cancelAnimationFrame(glide); glide = 0; };
-  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(type => window.addEventListener(type, stopGlide, { passive: true }));
+  const glideEnded = () => window.dispatchEvent(new Event('woza-glide-end'));
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(type => window.addEventListener(type, () => { if (glide) { stopGlide(); glideEnded(); } }, { passive: true }));
   window.wozaGlide = (hash, arrived) => {
     const target = document.getElementById(hash.slice(1));
     if (!target) return false;
@@ -36,6 +37,7 @@
       window.scrollTo({ top: start + (goal() - start) * eased, behavior: 'instant' });
       if (t < 1) { glide = requestAnimationFrame(step); return; }
       glide = 0;
+      glideEnded();
       target.tabIndex = -1;
       target.focus({ preventScroll: true });
       if (arrived) arrived();
@@ -71,6 +73,41 @@
     if (window.wozaGlide(link.hash)) event.preventDefault();
   }));
 
+  // Phones: the sections open over the page from the menu button.
+  const menu = document.getElementById('menu');
+  if (menu) {
+    const narrow = matchMedia('(max-width: 760px)');
+    const behind = document.querySelectorAll('#woza, main, footer, .ask-dock');
+    const setMenu = open => {
+      root.toggleAttribute('data-menu-open', open);
+      menu.setAttribute('aria-expanded', String(open));
+      behind.forEach(part => { part.inert = open; });
+    };
+    const isOpen = () => root.hasAttribute('data-menu-open');
+    menu.addEventListener('click', () => setMenu(!isOpen()));
+    // Choosing a section, the logo or the contact button closes it first; then each does its own thing.
+    document.querySelectorAll('.site-sidebar a, .contact-btn').forEach(link => link.addEventListener('click', () => { if (isOpen()) setMenu(false); }, true));
+    window.addEventListener('keydown', event => { if (event.key === 'Escape' && isOpen()) { setMenu(false); menu.focus(); } });
+    narrow.addEventListener('change', () => { if (!narrow.matches) setMenu(false); });
+    // The visitor's own time, with the city of their computer's time zone, at the foot of the menu.
+    const clock = document.querySelector('.menu-clock');
+    if (clock) {
+      const time = clock.querySelector('time');
+      const format = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+      const zone = format.resolvedOptions().timeZone || '';
+      if (zone.includes('/') && !zone.startsWith('Etc/')) clock.querySelector('span').textContent = zone.split('/').pop().replaceAll('_', ' ');
+      const tick = () => {
+        const now = new Date();
+        const part = Object.fromEntries(format.formatToParts(now).map(({ type, value }) => [type, value]));
+        time.textContent = `${part.hour}:${part.minute} ${part.dayPeriod}`;
+        clock.style.setProperty('--minute', part.minute * 6 + 'deg');
+        clock.style.setProperty('--hour', part.hour % 12 * 30 + part.minute / 2 + 'deg');
+        setTimeout(tick, 60000 - now % 60000);
+      };
+      tick();
+    }
+  }
+
   let pending = false;
   function mark() {
     pending = false;
@@ -79,6 +116,8 @@
     if (!sections.length) return;
     const pageScroll = window.scrollY;
     document.body.classList.toggle('in-hero', sections[0].getBoundingClientRect().top > window.innerHeight * .8);
+    root.toggleAttribute('data-hero-top', window.scrollY < window.innerHeight / 8);
+    document.body.classList.toggle('past-hero', sections[0].getBoundingClientRect().top < 96); // the window has left the top-right buttons
     let activeSection = null;
     if (pageScroll > 0) {
       for (const section of sections) {
@@ -235,30 +274,42 @@
     });
   }
 
-  // Footer: its columns open out from the content column. A quick detail: they start
-  // only a quarter of the way in and settle in a third of a second.
-  const footerGrid = document.querySelector('.footer-grid');
-  if (footerGrid && 'IntersectionObserver' in window && footerGrid.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const columns = [...footerGrid.children];
-    const open = () => {
-      footerGrid.classList.remove('is-gathered');
-      const wide = getComputedStyle(footerGrid).display === 'flex';
-      const boxes = columns.map(column => column.getBoundingClientRect());
-      const middle = document.querySelector('main').getBoundingClientRect();
-      const total = boxes.reduce((sum, box) => sum + box.width, 0);
-      // As wide as the content column, or as tight as the texts allow without touching.
-      const gap = Math.max(16, (middle.width - total) / (columns.length - 1));
-      let x = (middle.left + middle.right - total - gap * (columns.length - 1)) / 2;
-      columns.forEach((column, i) => {
-        const from = wide ? `translateX(${(x - boxes[i].left) * .25}px)` : 'translateY(4px)';
-        x += boxes[i].width + gap;
-        column.animate([
-          { transform: from, opacity: 0 },
+  // Team: on reaching the section, once, the people settle into place, photo and name together: left to right, row after row.
+  const people = document.querySelector('#team .people-grid');
+  if (people && 'IntersectionObserver' in window && people.animate && !root.hasAttribute('data-switched') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const members = [...people.children];
+    let reached = false;
+    const settle = () => {
+      if (!reached || glide || !members.length) return; // from the menu, wait until the page stops
+      const columns = getComputedStyle(people).gridTemplateColumns.split(' ').length;
+      members.splice(0).forEach((member, index) => {
+        member.classList.remove('will-arrive');
+        member.animate([
+          { transform: 'translateY(24px)', opacity: 0 },
           { transform: 'none', opacity: 1 }
-        ], { duration: 350, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        ], { duration: 700, delay: index % columns * 40 + Math.floor(index / columns) * 80, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' });
       });
     };
-    footerGrid.classList.add('is-gathered');
+    members.forEach(member => member.classList.add('will-arrive'));
+    // Reached: the first row is well inside the screen, clear of the question bar.
+    new IntersectionObserver(([entry]) => {
+      reached = entry.isIntersecting;
+      settle();
+    }, { rootMargin: '0px 0px -40% 0px' }).observe(people);
+    window.addEventListener('woza-glide-end', settle);
+  }
+
+  // Footer: its columns settle into place, all at once, in a third of a second.
+  const footerGrid = document.querySelector('.footer-grid');
+  if (footerGrid && 'IntersectionObserver' in window && footerGrid.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const open = () => {
+      footerGrid.classList.remove('is-gathered');
+      [...footerGrid.children].forEach(column => column.animate([
+        { transform: 'translateY(4px)', opacity: 0 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 350, easing: 'cubic-bezier(.2,.7,.2,1)' }));
+    };
+    if (!root.hasAttribute('data-switched')) footerGrid.classList.add('is-gathered'); // already in place after a change of language
     new IntersectionObserver(([entry]) => {
       const gathered = footerGrid.classList.contains('is-gathered');
       if (gathered && entry.intersectionRatio >= .5) open();
@@ -282,10 +333,14 @@
   languageLinks.forEach(link => link.addEventListener('click', event => {
     try { localStorage.setItem('woza-language', link.hreflang); } catch (e) {}
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const active = document.querySelector('aside nav a[aria-current="location"]');
-    if (active) {
+    // The other page opens at this same point (switch.js).
+    try { sessionStorage.setItem('woza-switch', JSON.stringify({ top: link.closest('.language-switch').getBoundingClientRect().top, at: Date.now() })); } catch (e) {}
+    root.setAttribute('data-switching', '');
+    // Browsers that cannot fade between pages: this one fades out and the next one fades in.
+    if (!('onpagereveal' in window) && root.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       event.preventDefault();
-      window.location.assign(link.href.split('#')[0] + active.hash);
+      const go = () => window.location.assign(link.href);
+      document.body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease', fill: 'forwards' }).finished.then(go, go);
     }
   }));
   schedule();

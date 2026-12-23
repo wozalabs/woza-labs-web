@@ -9,7 +9,7 @@ interface Props {
 }
 const t = getCopy(Astro.props.lang).ask;
 ---
-<div class="ask-dock">{/* PROVISIONAL: replace with the certification body's official mark before publishing */}<span class="iso-seal">ISO</span><div class="ask" id="ask">
+<div class="ask-dock"><div class="ask" id="ask">
 <div class="ask-p" id="askPanel" role="dialog" aria-label={t.panelLabel} hidden>
 <div id="askList">
 <p class="ask-h">{t.title}</p>

@@ -1,0 +1,24 @@
+---
+// Foot of the phone menu: contact details, social links and the visitor's local time (set by main.js).
+import { LINKEDIN, MAIL, OFFICES, PHONES, X, type Lang } from '@/data/site';
+import { getCopy } from '@/i18n';
+interface Props {
+  lang: Lang;
+}
+const { common, nav } = getCopy(Astro.props.lang);
+const { hq, so } = OFFICES;
+const external = { target: '_blank', rel: 'noopener noreferrer' };
+---
+<div class="menu-more">
+  <div role="group" aria-labelledby="menu-contact"><h2 class="menu-label" id="menu-contact">{common.contact}</h2>
+    <address><span>HQ <a href={hq.map} {...external}>{hq.lines[0]}<br>{hq.lines[1]}</a></span></address>
+    <p><span>{PHONES[0].label} <a href={PHONES[0].href}>{PHONES[0].text}</a></span><br><span>{PHONES[1].label} <a href={PHONES[1].href}>{PHONES[1].text}</a></span></p>
+    <address><span>SO <a href={so.map} {...external}>{so.lines[0]}<br>{so.lines[1]}</a></span></address>
+    <a href={`mailto:${MAIL}`}>{MAIL}</a>
+  </div>
+  <div role="group" aria-labelledby="menu-social"><h2 class="menu-label" id="menu-social">{nav.social}</h2>
+    <a href={X} {...external}>X</a>
+    <a href={LINKEDIN} {...external}>LinkedIn</a>
+  </div>
+</div>
+<div class="menu-clock"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="15.5"/><path class="clock-hour" d="M16 16V9.5"/><path class="clock-minute" d="M16 16V6"/></svg><p><span></span><time></time></p></div>

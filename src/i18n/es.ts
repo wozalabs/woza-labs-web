@@ -14,6 +14,7 @@ export default {
       social: 'Redes',
       socialLabel: 'Redes sociales',
       language: 'Idioma',
+      policies: 'Políticas',
       compliance: 'Cumplimiento',
       privacy: 'Privacidad',
       legal: 'Legal',
@@ -44,10 +45,11 @@ export default {
       },
       {
         href: '#contact',
-        label: 'Hablemos',
+        label: 'Colaboración',
       },
     ],
     journal: 'Journal',
+    social: 'Social',
   },
   hero: {
     line1: 'Ciencia aplicada e ingeniería',
@@ -298,11 +300,6 @@ export default {
       text: 'Te estamos esperando',
       href: 'mailto:hello@wozalabs.com?subject=Unirme%20a%20Woza',
     },
-    v1Note: 'Siempre buscamos a quienes quieren construir lo que viene.',
-    v1Roles: {
-      sebastian: 'Cofundador, CEO',
-      fernando: 'Cofundador, CDO',
-    } as Record<string, string>,
   },
   press: {
     title: 'Nuestro trabajo en medios y publicaciones.',
@@ -318,7 +315,7 @@ export default {
       {
         year: '2026',
         outlet: 'FutuRed / ITE',
-        title: 'Caso seleccionado para el Libro de Comunicaciones del V Congreso Redes Eléctricas',
+        title: 'Caso seleccionado para el V Congreso Redes Eléctricas',
         href: 'https://futured.es/wp-content/uploads/2026/11/LIBRO-COMUNICACIONES-FUTURED-ITE-2026.pdf',
       },
       {

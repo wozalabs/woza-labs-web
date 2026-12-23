@@ -403,7 +403,7 @@ html[data-theme=dark] nav a.active,html[data-theme=dark] nav a:hover { color:var
 
 #companies .ventures {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 24px var(--column-gap);
   margin: 0;
   overflow-x: auto;
   scroll-snap-type: x proximity;
@@ -432,10 +432,13 @@ html[data-theme=dark] nav a.active,html[data-theme=dark] nav a:hover { color:var
   object-position: left center;
   display: block;
   width: 100%;
-  height: clamp(80px, 15cqi, 112px);
-  margin-bottom: 16px;
+  height: auto;
+  aspect-ratio: 4 / 3; /* the pencil drawings, whole and edge to edge */
+  margin: -8px 0 24px; /* a little high in the card: their lower part is the heavy one */
   opacity: .8;
 }
+/* Pencil drawing: only the stroke, on a transparent ground, so it sits on the page colour. In dark it becomes the light text colour. */
+#companies .venture-figure[src*=".png"] { opacity: .92; filter: brightness(0) invert(var(--art-tone)); }
 
 #companies .ventures h3 { display: flex; align-items: center; margin: 0; font-size: var(--editorial-title-size); font-weight: 400; line-height: 24px; }
 
@@ -475,7 +478,6 @@ html[data-theme=dark] nav a.active,html[data-theme=dark] nav a:hover { color:var
   text-transform: none;
 }
 
-#companies .venture-link:is(:hover, :focus-visible) .venture-figure { opacity: 1; }
 #companies .venture-link:focus-visible { outline-offset: -3px; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -511,7 +513,7 @@ html[data-theme=dark] nav a.active,html[data-theme=dark] nav a:hover { color:var
 #contact .wc-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  gap: 24px var(--column-gap);
 }
 
 #contact .wc-block {
@@ -553,12 +555,6 @@ html[data-theme=dark] nav a.active,html[data-theme=dark] nav a:hover { color:var
   overflow-wrap: anywhere;
 }
 
-#contact .closing-panorama {
-  margin-top: 32px;
-  aspect-ratio: 1600 / 263;
-  max-height: 150px;
-  opacity: .7;
-}
 
 @container (max-width: 480px) {
   #contact .wc-pair { grid-template-columns: minmax(0, 1fr); }
@@ -597,6 +593,9 @@ header .tools {display:flex;flex-wrap:nowrap;gap:26px;align-items:center;justify
 
 /* Shared image assets */
 .brand .brand-svg {display:block;width:100%;height:auto;aspect-ratio:3584/537;}
+/* The asterisk is a piece of its own, in the colour of the page, over the solid square of the logo file. */
+.brand { position: relative; }
+.brand .brand-star { position: absolute; left: 0; bottom: 0; width: 13.198%; height: auto; aspect-ratio: 473/474; fill: var(--bg); }
 .org-logo--iberdrola { --ratio:4.078;--scale:0.96; }
 .org-logo--ufd { --ratio:1.656;--scale:1.12; }
 .org-logo--moeve { --ratio:5.438;--scale:0.78; }
@@ -613,12 +612,12 @@ html[data-theme=dark] { --art-tone: 96.078431%; }
   filter:brightness(0) invert(var(--art-tone));
 }
 .engineering-panorama { height:auto; object-fit:fill; }
-#contact .closing-panorama { object-fit:contain; object-position:center; }
 .real-org-logo { object-fit:contain; object-position:left center; }
 .brand .brand-svg { object-fit:contain; }
 
 /* Desktop spacing and reading typography. */
 :root {
+  --column-gap: 16px;    /* gutter of the 12-column grid of the content */
   --page-width: 1320px;
   --reading-width: 800px;
   --sidebar-width: clamp(148px, 14.667vw, 176px);
@@ -635,7 +634,7 @@ html[data-theme=dark] { --art-tone: 96.078431%; }
   --title-leading: 32px;
 }
 @media (max-width: 1100px) {
-  :root { --sidebar-gap: 48px; --page-inset: 40px; --section-space: 72px; }
+  :root { --sidebar-gap: 48px; --page-inset: 40px; --section-space: 80px; }
 }
 @media (max-width: 760px) {
   :root { --page-inset: 24px; --page-top: 24px; --section-space: 48px; --content-gap: 32px; --title-leading: 24px; }
@@ -758,13 +757,30 @@ section[tabindex="-1"]:focus { outline: none; }
 body:not(.policy-page) .site-sidebar header:has(nav a[aria-current="location"], nav a:is(:hover, :focus-visible)) nav a:not([aria-current="location"], :hover, :focus-visible) { opacity: .50; }
 body:not(.policy-page) .site-sidebar nav a { color: var(--fg); transition: opacity .16s ease; }
 
-/* A detail, not a menu item: alone in the top corner, level with the logo. */
-/* Top right, level with the logo: theme button and contact, which opens the form. */
+/* Apart from the sections: the Journal leaves for the blog, so its arrow is always there;
+   Contact opens the form, so it reads as a button and never steps back. */
+.site-sidebar .nav-journal { margin-top: 16px; }
+.nav-journal .draw-arrow path { stroke-dashoffset: 0; }
+body:not(.policy-page) .site-sidebar nav .nav-contact {
+  margin-top: 8px;
+  padding: 3px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: linear-gradient(color-mix(in srgb, var(--fg) var(--sweep), transparent) 0 0) right / 0 100% no-repeat border-box;
+  opacity: 1 !important;
+}
+/* Fills from the left and empties to the right, like the highlight on the text links. */
+body:not(.policy-page) .site-sidebar nav .nav-contact:is(:hover, :focus-visible) { background-position: left; background-size: 100% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.policy-page) .site-sidebar nav .nav-contact { transition: background-size .55s cubic-bezier(.65,0,.35,1); }
+}
+
+/* Top right, level with the logo: version and theme (and contact, on the legal pages). */
 .top-tools {
   position: fixed;
   z-index: 39;
   top: calc(var(--page-top) - 6px);
-  right: var(--page-inset);
+  right: calc(max(0px, (100% - var(--page-width)) / 2) + var(--page-inset)); /* as far from the right edge as the logo from the left */
   display: flex;
   align-items: center;
   gap: 8px;
@@ -776,6 +792,7 @@ body:not(.policy-page) .site-sidebar nav a { color: var(--fg); transition: opaci
   padding: 8px;
   color: var(--fg);
 }
+@media (min-width: 761px) { body:not(.policy-page) .theme-toggle { margin-right: -8px; } } /* the dots, not the button, meet the page margin */
 /* Dot-matrix disc: full strength in the middle, fading at the rim. On hover the rim lights up too. */
 .dots { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
 .dots path { transition: opacity .24s ease; }
@@ -788,7 +805,7 @@ body:not(.policy-page) .site-sidebar nav a { color: var(--fg); transition: opaci
 }
 /* On phones they stay beside the logo and scroll away with it. */
 /* Phones: logo and buttons stay at the top, and the sections open from the menu button. */
-.menu-btn { display: none; }
+.menu-btn, .menu-more, .menu-clock { display: none; }
 @media (max-width: 760px) {
   body.policy-page .top-tools { position: absolute; }
   .menu-btn {
@@ -804,10 +821,12 @@ body:not(.policy-page) .site-sidebar nav a { color: var(--fg); transition: opaci
   }
   .menu-btn::after { content: ""; position: absolute; inset: -6px -4px; } /* 44px to tap */
   .menu-btn svg { display: block; width: 16px; height: 16px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.25; }
-  .menu-btn path { transform-origin: 8px 8px; }
-  [data-menu-open] .menu-btn path:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+  /* Each line turns on its own middle, so the cross is centred; a little longer, it fills the same 16px as the three lines. */
+  .menu-btn path:nth-child(1) { transform-origin: 8px 3px; }
+  .menu-btn path:nth-child(3) { transform-origin: 8px 13px; }
+  [data-menu-open] .menu-btn path:nth-child(1) { transform: translateY(5px) rotate(45deg) scaleX(1.4); }
   [data-menu-open] .menu-btn path:nth-child(2) { opacity: 0; }
-  [data-menu-open] .menu-btn path:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+  [data-menu-open] .menu-btn path:nth-child(3) { transform: translateY(-5px) rotate(-45deg) scaleX(1.4); }
 }
 @media (prefers-reduced-motion: reduce) { .dots path { transition: none; } }
 
@@ -816,9 +835,14 @@ body:not(.policy-page) .site-sidebar nav a { color: var(--fg); transition: opaci
   padding: 0;
 }
 
+/* Open space before the footer. */
+.frame main > section#contact { padding-bottom: 160px; }
+@media (max-width: 760px) { .frame main > section#contact { padding-bottom: 88px; } }
+
 .frame main > section + section:is(#deployed,#research,#companies,#team,#press,#contact) {
   margin-top: var(--section-space);
 }
+@media (max-width: 760px) { .frame main > section + section:is(#deployed,#research,#companies,#team,#press,#contact) { margin-top: 80px; } } /* the opening keeps its own spacing */
 
 .frame main {
   --editorial-title-size: 18px;
@@ -850,6 +874,7 @@ body:not(.policy-page) .site-sidebar nav a { color: var(--fg); transition: opaci
 .frame main > #woza + #deployed {
   margin-top: var(--section-space);
 }
+@media (max-width: 760px) { .frame main > #woza + #deployed { margin-top: 80px; } }
 
 #woza > .label { display: none; }
 #woza .ff { display: block; margin: 0; }
@@ -947,58 +972,50 @@ body:not(.policy-page) .site-sidebar nav a { color: var(--fg); transition: opaci
 @media (max-width: 1100px) { .site-footer { --footer-end: 24px; } }
 @media (max-width: 760px) { .site-footer { --footer-end: 16px; } }
 .ask-dock + .site-footer { position: relative; z-index: 41; padding-top: 48px; } /* room for the question bar resting above */
-/* The closing landscape sits nearer the footer: 64px, or less on phones. */
 .frame:has(#contact) > .layout { padding-bottom: min(64px, var(--section-space)); }
 
+/* Under the content column, in four equal columns: the second half starts where the second contact card does.
+   Seals and logos have a row each, with the name in the first column. */
 .footer-grid {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) repeat(3, minmax(0, 1fr));
   align-items: start;
-  gap: 24px;
+  gap: 24px var(--column-gap);
+  max-width: calc(var(--page-width) - 2 * var(--page-inset));
+  margin-inline: auto;
+  padding-left: calc(var(--sidebar-width) + var(--sidebar-gap));
+  padding-right: max(0px, min(100cqi, var(--page-width) - 2 * var(--page-inset)) - var(--sidebar-width) - var(--sidebar-gap) - var(--reading-width));
+  box-sizing: border-box;
 }
-
 .footer-grid .label { margin: 0 0 8px; font-size: var(--label-size); line-height: 1.5; letter-spacing: 0; text-transform: none; }
 .footer-grid ul { padding: 0; margin: 0; list-style: none; }
-.footer-grid li + li { margin-top: 4px; }
 .footer-grid a { color: var(--fg); overflow-wrap: anywhere; }
-.footer-grid a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
 
-/* ES / EN, level with the first line of the other columns. */
-.footer-language { padding-top: calc(var(--label-size) * 1.5 + 8px); }
+.footer-phones, .social-inline, .footer-legal { display: grid; gap: 4px; justify-items: start; margin: 4px 0 0; }
+.footer-legal { margin: 0; }
+.footer-legal .label { margin-bottom: 4px; }
+.footer-phones span { white-space: nowrap; }
 .language-switch { display: flex; gap: 8px; }
 .language-switch li + li::before { content: "/"; margin-right: 8px; color: var(--line); }
 .language-switch :not(a)[aria-current] { color: var(--fg); }
 .language-switch a:not(:hover, :focus-visible) { color: var(--muted); }
 
-.footer-grid .social-inline,
-.footer-grid .footer-legal {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-}
-.footer-grid :is(.social-inline, .language-switch) li + li { margin-top: 0; }
-.footer-phones { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 0; }
-.footer-phones span { white-space: nowrap; }
-.footer-compliance { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 16px; }
-.footer-compliance .label { grid-column: 1 / -1; }
-.footer-grid .footer-compliance .label { margin-bottom: 4px; }
-.footer-compliance .privacy-marks { margin: 0; }
+.footer-grid .footer-row-label { position: relative; grid-column: 1; margin: 8px 0 0; padding-top: 24px; line-height: 32px; }
+.footer-grid .privacy-marks { grid-column: 2 / -1; margin: 8px 0 0; padding-top: 24px; }
+.footer-grid .privacy-marks { gap: 16px 32px; }
 /* Same marks and size as the Predicterra footer, at their own colours. */
 .privacy-badge { display: block; width: auto; height: 56px; }
-.footer-compliance .footer-legal { align-self: center; }
-.footer-grid .footer-legal { font-size: var(--label-size); }
+@media (min-width: 761px) { .footer-grid .footer-row-label { line-height: 56px; } } /* level with the badges */
+/* The line above each row runs the whole width of the content. */
+.footer-row-label::before { content: ""; position: absolute; top: 0; left: 0; width: min(var(--reading-width), 100cqi - var(--sidebar-width) - var(--sidebar-gap)); border-top: 1px solid var(--line); }
 
 .footer-grid.is-gathered > * { opacity: 0; } /* set and opened by main.js */
 
-@container (max-width: 1040px) {
-  .footer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@container (max-width: 640px) { /* phones: no pairs inside each half */
-  .footer-compliance { grid-template-columns: minmax(0, 1fr); }
-  .footer-compliance { row-gap: 8px; }
-}
-@container (max-width: 340px) {
-  .footer-grid { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 760px) {
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 0; }
+  .footer-grid :is(.footer-row-label, .privacy-marks) { grid-column: 1 / -1; }
+  .footer-grid .privacy-marks { margin-top: -16px; padding-top: 0; }
+  .footer-row-label::before { width: 100%; }
 }
 
 @media (max-width: 760px) {
@@ -1016,6 +1033,7 @@ body:not(.policy-page) .site-sidebar nav a { color: var(--fg); transition: opaci
   .site-sidebar .header-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .site-sidebar nav { margin-top: 16px; column-gap: 8px; padding-top: 0; }
   .site-sidebar nav a { padding-block: 4px; }
+  body:not(.policy-page) .site-sidebar nav :is(.nav-journal, .nav-contact) { margin-top: 0; } /* all on one line */
   .site-sidebar header .tools { margin-top: 8px; }
 }
 
@@ -1031,22 +1049,55 @@ body:not(.policy-page) .site-sidebar nav a { color: var(--fg); transition: opaci
   html[data-hero-top]:not([data-menu-open]) .site-sidebar::before { opacity: 0; }
   body:not(.policy-page) .site-sidebar .brand { position: relative; z-index: 1; }
   body:not(.policy-page) .site-sidebar nav {
+    /* --air opens the spacing from the tightest (650px of visible screen) to the full one (802px). */
+    --air: clamp(0px, (100dvh - 650px) / 19, 8px);
     position: fixed;
-    inset: 0;
+    inset: 0 0 auto;
+    height: 100vh;
+    height: 100dvh; /* what the browser bars leave visible */
     display: flex;
     flex-flow: column nowrap;
-    align-items: flex-start;
-    gap: 8px;
+    align-items: stretch;
+    gap: 0;
     margin: 0;
-    padding: 96px var(--page-inset) 32px;
+    padding: 0 var(--page-inset) calc(24px + var(--air));
     overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--bg);
     visibility: hidden;
     opacity: 0;
   }
-  body:not(.policy-page) .site-sidebar nav a { padding: 0; font-size: 28px; line-height: 48px; letter-spacing: -.02em; }
+  /* Keeps the links from showing behind the logo when the menu scrolls. */
+  body:not(.policy-page) .site-sidebar nav::before { content: ""; position: sticky; top: 0; z-index: 1; flex: none; height: 80px; margin-bottom: var(--air); background: var(--bg); }
+  body:not(.policy-page) .site-sidebar nav > a { flex: none; align-self: flex-start; padding: var(--air) 0; font-size: 28px; line-height: 32px; letter-spacing: -.02em; }
+  body:not(.policy-page) .site-sidebar nav > .nav-journal { margin: 0; }
+  body:not(.policy-page) .site-sidebar nav > .nav-contact { display: none; } /* the email below opens the same form */
+  body:not(.policy-page) .site-sidebar nav .draw-arrow { stroke-width: 1; }
+  body:not(.policy-page) .site-sidebar header nav a { opacity: 1 !important; } /* everything at full strength here */
+  .menu-more { display: grid; flex: none; gap: calc(24px + var(--air)); margin-top: auto; padding-top: calc(24px + var(--air)); font-size: 15px; line-height: 24px; }
+  .menu-more [role="group"] { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(136px, 1fr); gap: 16px; justify-items: start; }
+  .menu-more .menu-label { grid-column: 1 / -1; justify-self: stretch; margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--muted); font: 400 var(--label-size)/16px Montreal, Helvetica, Arial, sans-serif; letter-spacing: 0; }
+  .menu-more :is(address, p) { margin: 0; font: inherit; }
+  .menu-more span { color: var(--muted); white-space: nowrap; }
+  body:not(.policy-page) .site-sidebar .menu-more a { display: inline; padding: 0; font-size: 15px; line-height: 24px; letter-spacing: 0; text-decoration: none; }
+  .menu-clock { display: flex; flex: none; align-items: center; gap: 16px; margin-top: calc(24px + var(--air)); }
+  .menu-clock svg { width: 32px; height: 32px; fill: none; stroke: var(--fg); stroke-width: 1.25; stroke-linecap: round; }
+  .menu-clock circle { stroke: var(--muted); stroke-width: 1; opacity: .5; }
+  .menu-clock path { transform-origin: 16px 16px; }
+  .clock-hour { transform: rotate(var(--hour, 0deg)); }
+  .clock-minute { transform: rotate(var(--minute, 0deg)); }
+  .menu-clock p { margin: 0; color: var(--fg); font-size: var(--label-size); line-height: 16px; }
+  .menu-clock :is(span, time) { display: block; }
+  .menu-clock time { color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* The menu opens in the opposite theme to the page, with its logo and buttons. */
+  html[data-menu-open] body :is(.site-sidebar, .top-tools) { color: var(--fg); }
+  html[data-theme="dark"] body:not(.policy-page) .site-sidebar nav,
+  html[data-theme="dark"][data-menu-open] body :is(.site-sidebar, .top-tools) { --bg: #FAF9F6; --fg: #141414; --muted: #424241; --line: #D5D4D1; --art-tone: 7.843137%; color-scheme: light; }
+  html:not([data-theme="dark"]) body:not(.policy-page) .site-sidebar nav,
+  html:not([data-theme="dark"])[data-menu-open] body :is(.site-sidebar, .top-tools) { --bg: #0f1110; --fg: #f5f5f5; --muted: #999; --line: #292929; --art-tone: 96.078431%; color-scheme: dark; }
+  html[data-menu-open] body:not(.policy-page) .site-sidebar::before { opacity: 0; }
   html[data-menu-open] { overflow: hidden; }
-  html[data-menu-open] .ask-dock { visibility: hidden; }
+  html[data-menu-open] :is(.ask-dock, .site-footer) { visibility: hidden; }
   html[data-menu-open] body .site-sidebar { z-index: 41; }
   html[data-menu-open] .top-tools { z-index: 42; }
   html[data-menu-open] body .site-sidebar nav { visibility: visible; opacity: 1; }
@@ -1431,7 +1482,7 @@ html[data-theme="light"] { --photo-bg: #ececeb; }
   isolation: isolate;
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3; /* square version: 1 */
+  aspect-ratio: 1;
   background: var(--photo-bg);
   overflow: hidden;
 }
@@ -1445,6 +1496,7 @@ html[data-theme="light"] { --photo-bg: #ececeb; }
 }
 
 #team .team-photo img[hidden] { display: none; }
+@media screen { #team .team-profile.will-arrive { opacity: 0; } } /* until it comes into view (main.js) */
 
 /* Very light shared grain, drawn at screen size so it stays even on every photo. */
 #team .team-photo::after {
@@ -1469,6 +1521,7 @@ html[data-theme="light"] { --photo-bg: #ececeb; }
   font-size: 14px;
   white-space: nowrap;
 }
+#team a.team-profile { color: inherit; text-decoration: none; }
 #team .team-profile-copy small { color: var(--muted); white-space: nowrap; font-size: var(--label-size); }
 
 /* The last place in the grid is open: same tile as the team, with a plus, and it opens the form. */
@@ -1537,31 +1590,18 @@ html[lang="en"] #woza :is(.ff, .hero-window) { --title-ems: 11.3; }
 @media (prefers-reduced-motion: no-preference) {
   #woza .hero-window { transform: scale(var(--window-scale, .9)); transform-origin: 50% 0; will-change: transform; }
 }
-/* Certification seal: anchored bottom right, its edge in line with the contact button and level with
-   the question bar. Like the bar, it comes to rest above the footer. */
 .iso-seal {
-  position: absolute;
-  right: calc((100% - 100vw) / 2 + var(--page-inset));
-  bottom: 0;
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: 48px;
-  height: 48px;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: var(--bg);
   color: var(--fg);
-  font-size: var(--label-size);
+  font-size: 10px;
   font-weight: 500;
   line-height: 1;
-}
-@media (max-width: 1240px) { .iso-seal { right: calc((100% - 100vw) / 2 + 8px); } }
-/* No free margin below 1100px: there it joins the other marks in the footer. */
-.iso-seal--footer { position: static; display: none; width: 32px; height: 32px; font-size: 10px; }
-@media (max-width: 1100px) {
-  .ask-dock .iso-seal { display: none; }
-  .privacy-mark.iso-seal--footer { display: grid; }
 }
 #woza .ff, #woza .strap, #woza .engineering-panorama, #woza .margin-list {
   position: relative;
@@ -1701,7 +1741,7 @@ html[lang="en"] #woza :is(.ff, .hero-window) { --title-ems: 11.3; }
   --ln: color-mix(in srgb, var(--line) 82%, var(--fg));
   --card: color-mix(in srgb, var(--fg) 4%, var(--bg));
   position:relative;grid-column:-2 / -1;justify-self:center;pointer-events:auto;
-  /* Closed, it spans the three middle columns of the team grid; open, it grows to 560px. */
+  /* Below 1180px. Closed, it spans the three middle columns of the team grid; open, it grows to 560px. */
   width:max(calc((100% - 64px) * .6 + 32px),min(100%,424px));transition:width .4s cubic-bezier(.65,0,.35,1),opacity .24s ease,transform .24s ease,visibility .24s}
 .ask.open{width:min(560px,100%)}
 .ask-b{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;height:48px;padding:0 8px 0 16px;background:var(--bg);border:1px solid var(--cb);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.07);cursor:pointer;color:var(--t3);font-size:15px;transition:border-color .2s}
@@ -1917,7 +1957,6 @@ html[data-theme="dark"] .cf-veil { background: rgba(0,0,0,.5); }
 .cf-direct address { flex-basis: 100%; margin-top: 4px; font-style: normal; }
 .cf-direct a { color: var(--fg); text-decoration: none; }
 .cf-direct > a { margin-right: 50%; } /* the phones go together on the next line */
-.cf-direct a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
 .cf-done { margin: -32px 0 0; color: var(--muted); font-size: var(--description-size); line-height: var(--description-leading); }
 @media (prefers-reduced-motion: no-preference) {
   .cf[open] { animation: cf-slide .48s cubic-bezier(.2,.7,.2,1); }
@@ -1933,6 +1972,54 @@ html[data-theme="dark"] .cf-veil { background: rgba(0,0,0,.5); }
 @media (max-width: 600px) {
   .cf { --cf-inset: 24px; width: min(400px, calc(100% - 48px)); overscroll-behavior: contain; }
   .cf-field :is(input, textarea) { font-size: 16px; } /* below 16px, iOS zooms in on focus */
+}
+
+/* Change of language: one page dissolves into the other (switch.js decides when). */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .4s; animation-timing-function: cubic-bezier(.65,0,.35,1); }
+@supports not (view-transition-name: none) {
+  @media (prefers-reduced-motion: no-preference) { html[data-switched] body { animation: page-in .24s ease; } }
+}
+@keyframes page-in { from { opacity: 0; } }
+
+/* Content at full width: tables and question bar sit on the 12 columns (--column-gap between them) that the companies,
+   the contact cards and the footer already share. Text starts at columns 1, 4, 9 and 11 (press: 1, 2 and 5). */
+@media (min-width: 1180px) {
+  .frame main, .ask-dock { --step: calc((var(--reading-width) + var(--column-gap)) / 12); } /* one column and its gutter */
+  #research .research-table col:nth-child(1) { width: calc(3 * var(--step)); }
+  #research .research-table col:nth-child(2) { width: calc(5 * var(--step)); }
+  #research .research-table col:nth-child(3) { width: calc(2 * var(--step)); }
+  #research .research-table col:nth-child(4) { width: auto; }
+  #deployed .trusted-list { grid-template-columns: calc(3 * var(--step)) calc(7 * var(--step)) minmax(0, 1fr); }
+  #press .press-row { grid-template-columns: var(--step) calc(3 * var(--step)) minmax(0, 1fr); } /* 1, 2 and 5: more air after the outlet */
+  #press .press-row .h { padding-right: 0; text-wrap: balance; }
+  .ask, .ask.open { width: calc(8 * var(--step) - var(--column-gap)); } /* columns 3 to 10 */
+}
+
+/* Everything that can be clicked answers to the pointer, always quietly.
+   Loose links: the same grey sweep as the links with an arrow. */
+:is(.footer-grid, .cf-direct, .cf-privacy, .cf-done, .cf-fail, .policy-document) a:not(.arrow-link),
+.policy-page :is(.policy-back, .policy-nav a), .version-switch a, .ask-act button {
+  background: linear-gradient(color-mix(in srgb, var(--fg) var(--sweep), transparent) 0 0) right / 0 100% no-repeat;
+}
+:is(.footer-grid, .cf-direct) a:hover { text-decoration: none; }
+@media (hover: hover) {
+  :is(.footer-grid, .cf-direct, .cf-privacy, .cf-done, .cf-fail, .policy-document) a:not(.arrow-link):hover,
+  .policy-page :is(.policy-back, .policy-nav a):hover, .version-switch a:hover, .ask-act button:hover { background-position: left; background-size: 100% 100%; }
+  .version-switch a:hover { color: var(--fg); text-decoration: none; }
+  .cf-field :is(input, textarea):hover:not(:focus, [aria-invalid]) { border-color: color-mix(in srgb, var(--fg) 30%, var(--bg)); }
+  /* Team: the photo comes a touch closer, only for those with a profile to open. */
+  #team a.team-profile:hover .team-photo img { transform: scale(1.03); }
+  #team .team-join:hover .team-photo { background: color-mix(in srgb, var(--fg) 4%, var(--photo-bg)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.footer-grid, .cf-direct, .cf-privacy, .cf-done, .cf-fail, .policy-document) a:not(.arrow-link),
+  .policy-page :is(.policy-back, .policy-nav a), .version-switch a, .ask-act button { transition: background-size .55s cubic-bezier(.65,0,.35,1), color .16s ease; }
+  /* Logo: only the asterisk turns. A whole turn, as two of its arms are loose and any less would change the logo. */
+  .brand .brand-star { transition: transform 1s cubic-bezier(.65,0,.35,1); }
+  @media (hover: hover) { .brand:hover .brand-star { transform: rotate(360deg); } }
+  #team .team-photo { transition: background-color .16s ease; }
+  #team .team-photo img { transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.2,.7,.2,1); }
 }
 
 /* PROVISIONAL: jumps between the two versions under review. Remove with .version-switch in the HTML. */

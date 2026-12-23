@@ -1,11 +1,10 @@
 ---
 import { getCopy } from '@/i18n';
-import type { Lang, Version } from '@/data/site';
+import type { Lang } from '@/data/site';
 import { JOURNAL } from '@/data/site';
 import ArrowLink from '@/components/ArrowLink.astro';
-interface Props { lang: Lang; version: Version }
-const { lang, version } = Astro.props;
-const t = getCopy(lang).research;
+interface Props { lang: Lang }
+const t = getCopy(Astro.props.lang).research;
 ---
 <section class="new-chapter" id="research" aria-labelledby="research-title">
   <div class="section-intro">
@@ -24,7 +23,7 @@ const t = getCopy(lang).research;
             <th role="rowheader" scope="row">{row.project}</th>
             <td class="research-focus" role="cell">{row.focus}</td>
             <td class="research-output" role="cell">{row.output}</td>
-            <td class="research-status" role="cell" title={version === 'v1' ? row.status : undefined}><span class={`research-stage-bar stage-${row.stage}`} aria-hidden="true"></span><span class="research-stage-label">{row.status}</span></td>
+            <td class="research-status" role="cell"><span class={`research-stage-bar stage-${row.stage}`} aria-hidden="true"></span><span class="research-stage-label">{row.status}</span></td>
           </tr>
         ))}
       </tbody>

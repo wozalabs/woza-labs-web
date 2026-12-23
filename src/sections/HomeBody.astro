@@ -1,9 +1,10 @@
 ---
-// Side menu, sections and question bar: the same in both home designs, apart from small `version` differences.
+// Side menu, sections and question bar, shared by both home designs.
 import AskDock from '@/components/AskDock.astro';
 import Arrow from '@/components/Arrow.astro';
 import Brand from '@/components/Brand.astro';
-import { JOURNAL, type Lang, type Version } from '@/data/site';
+import MenuDetails from '@/components/MenuDetails.astro';
+import { JOURNAL, MAIL, type Lang } from '@/data/site';
 import { getCopy } from '@/i18n';
 import Cases from './Cases.astro';
 import Companies from './Companies.astro';
@@ -13,25 +14,26 @@ import Research from './Research.astro';
 import Team from './Team.astro';
 interface Props {
   lang: Lang;
-  version: Version;
 }
-const { lang, version } = Astro.props;
-const { nav } = getCopy(lang);
+const { lang } = Astro.props;
+const { common, nav } = getCopy(lang);
 ---
 <div class="frame">
 <div class="layout">
 <aside class="site-sidebar"><header><Brand />
-<nav id={version === 'v2' ? 'site-nav' : undefined} aria-label={nav.label}>
+<nav id="site-nav" aria-label={nav.label}>
   {nav.links.map((link) => <a href={link.href}>{link.label}</a>)}
-  <a href={JOURNAL} target="_blank" rel="noopener noreferrer">{nav.journal}&nbsp;<Arrow variant="inline" /></a>
+  <a class="nav-journal" href={JOURNAL} target="_blank" rel="noopener noreferrer">{nav.journal}&nbsp;<Arrow variant="inline" /></a>
+  <a class="nav-contact" href={`mailto:${MAIL}`}>{common.contact}</a>
+  <MenuDetails lang={lang} />
 </nav>
 </header></aside>
 <main>
 <slot />
 <Cases lang={lang} />
-<Research lang={lang} version={version} />
+<Research lang={lang} />
 <Companies lang={lang} />
-<Team lang={lang} version={version} />
+<Team lang={lang} />
 <Press lang={lang} />
 <Contact lang={lang} />
 </main>

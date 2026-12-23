@@ -36,8 +36,9 @@ src/
   sections/     Home sections, shared by both designs and languages
   components/   Footer, top bar, question bar, links and arrows
   i18n/         en.ts / es.ts = home copy, *.legal.ts = legal pages
-  data/         Page addresses, contact details, product marks
-  scripts/      main.js (V2), v1.js, faq.js (question bar, with its copy), form.js
+  data/         Page addresses, contact details, product marks, LinkedIn links
+  scripts/      main.js (V2), v1.js, faq.js (question bar, with its copy), form.js,
+                switch.js (keeps your place when changing language)
   styles/       styles.css (V2 and legal pages), v1.css
 public/images/  Illustrations, logos, team photos, compliance badges
 ```
@@ -51,7 +52,7 @@ Every push to `main` publishes to https://wozalabs.github.io/woza-labs-web/ (`.g
 ## Before launch
 
 - [ ] Choose V1 or V2 and remove the other (steps in `src/layouts/HomeV1.astro`).
-- [ ] Replace the provisional "ISO" seal with the official mark, or remove it (`AskDock.astro`, `SiteFooter.astro`).
+- [ ] Replace the provisional "ISO" seal with the official mark, or remove it (`SiteFooter.astro`).
 - [ ] License the Ashcroft font: the files in use are the trial version (`AshcroftTest-*`).
 - [ ] Add `public/woza-social-en.jpg` and `public/woza-social-es.jpg` (1200 × 630); the share tags already point to them.
 - [ ] Set `ENDPOINT` in `src/scripts/form.js`. While empty, "Send" opens the visitor's email app.

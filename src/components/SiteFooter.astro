@@ -27,24 +27,24 @@ const languages = [
         <li><a href={LINKEDIN} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
       </ul>
     </div>
+    <div class="footer-legal">
+      <p class="label">{t.policies}</p>
+      <a href={pages.privacy[lang]}>{t.privacy}</a>
+      <a href={pages.legal[lang]}>{t.legal}</a>
+    </div>
     <div class="footer-language">
+      <p class="label">{t.language}</p>
       <ul class="language-switch" aria-label={t.language}>
         {languages.map(({ code, short, name }) => (
           <li>{code === lang ? <span lang={code} aria-label={name} aria-current="true">{short}</span> : <a href={pages[page][code]} lang={code} hreflang={code} aria-label={name}>{short}</a>}</li>
         ))}
       </ul>
     </div>
-    <div class="footer-compliance">
-      <p class="label">{t.compliance}</p>
-      <div class="privacy-marks">
-        {isHome && <div class="privacy-mark iso-seal iso-seal--footer">{/* PROVISIONAL, as in AskDock.astro */}ISO</div>}
-        <img class="privacy-badge" src="images/badges/gdpr.svg" alt="GDPR" width="74" height="74" decoding="async">
-        <img class="privacy-badge" src="images/badges/ccpa-ready.svg" alt="CCPA ready" width="56" height="74" decoding="async">
-      </div>
-      <div class="footer-legal">
-        <a href={pages.privacy[lang]}>{t.privacy}</a>
-        <a href={pages.legal[lang]}>{t.legal}</a>
-      </div>
+    <p class="label footer-row-label">{t.compliance}</p>
+    <div class="privacy-marks">
+      {isHome && <div class="privacy-mark iso-seal">{/* PROVISIONAL: replace with the certification body's official mark before publishing */}ISO</div>}
+      <img class="privacy-badge" src="images/badges/gdpr.svg" alt="GDPR" width="74" height="74" decoding="async">
+      <img class="privacy-badge" src="images/badges/ccpa-ready.svg" alt="CCPA ready" width="56" height="74" decoding="async">
     </div>
   </div>
 </footer>

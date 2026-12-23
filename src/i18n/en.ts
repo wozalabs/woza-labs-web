@@ -14,6 +14,7 @@ export default {
       social: 'Social',
       socialLabel: 'Social media',
       language: 'Language',
+      policies: 'Policies',
       compliance: 'Compliance',
       privacy: 'Privacy',
       legal: 'Legal',
@@ -44,10 +45,11 @@ export default {
       },
       {
         href: '#contact',
-        label: 'Let’s talk',
+        label: 'Partnerships',
       },
     ],
     journal: 'Journal',
+    social: 'Social',
   },
   hero: {
     line1: 'Applied science and engineering',
@@ -298,13 +300,6 @@ export default {
       text: 'We’re waiting for you',
       href: 'mailto:hello@wozalabs.com?subject=Join%20Woza',
     },
-    v1Note: 'Always looking for the few who want to build what comes next.',
-    v1Roles: {
-      sebastian: 'CEO & Founder',
-      fernando: 'CDO & Founder',
-      martin: 'Fullstack Developer',
-      omer: 'Full Stack Developer',
-    } as Record<string, string>,
   },
   press: {
     title: 'Our work in the public record.',

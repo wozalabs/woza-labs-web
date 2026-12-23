@@ -14,14 +14,14 @@ const t = getCopy(Astro.props.lang).companies;
 <div class="ventures">
   {t.items.map((item) => (
     <a class="venture-link" href={item.href} target="_blank" rel="noopener noreferrer">
-      <img class="venture-figure" src={`images/illustrations/${item.id}.svg`} alt="" loading="lazy" decoding="async">
+      <img class="venture-figure" src={`images/illustrations/${item.id}.png`} width="960" height="720" alt="" decoding="sync" fetchpriority="low">
       <h3><span class={`venture-chip venture-chip--${item.id}`} aria-hidden="true"><svg viewBox={marks[item.id].viewBox} fill="currentColor" focusable="false">{marks[item.id].paths.map((d) => <path fill-rule="evenodd" d={d} />)}</svg></span>{item.name}<Arrow variant="venture" /></h3><p class="venture-description">{item.text}</p><span class="tag">{item.tag}</span>
     </a>
   ))}
 </div>
-<div class="split eco"><p class="label">{t.ecosystem}</p><div class="eco-grid"><span><img class="real-org-logo org-logo--google-cloud" src="images/logos/google-cloud.svg" width="123" height="20" alt="Google Cloud" loading="lazy" decoding="async"></span>
-  <span><img class="real-org-logo org-logo--microsoft" src="images/logos/microsoft.svg" width="338" height="72" alt="Microsoft" loading="lazy" decoding="async"></span>
-  <span><img class="real-org-logo org-logo--digitalocean" src="images/logos/digitalocean.svg" width="188" height="32" alt="DigitalOcean" loading="lazy" decoding="async"></span>
-  <span><img class="real-org-logo org-logo--beaz" src="images/logos/beaz.png" width="220" height="95" alt="BEAZ" loading="lazy" decoding="async"></span>
-  <span><img class="real-org-logo org-logo--icex" src="images/logos/icex.svg" width="138" height="42" alt="ICEX" loading="lazy" decoding="async"></span></div></div>
+<div class="split eco"><p class="label">{t.ecosystem}</p><div class="eco-grid"><span><img class="real-org-logo org-logo--google-cloud" src="images/logos/google-cloud.svg" width="123" height="20" alt="Google Cloud" decoding="sync" fetchpriority="low"></span>
+  <span><img class="real-org-logo org-logo--microsoft" src="images/logos/microsoft.svg" width="338" height="72" alt="Microsoft" decoding="sync" fetchpriority="low"></span>
+  <span><img class="real-org-logo org-logo--digitalocean" src="images/logos/digitalocean.svg" width="188" height="32" alt="DigitalOcean" decoding="sync" fetchpriority="low"></span>
+  <span><img class="real-org-logo org-logo--beaz" src="images/logos/beaz.png" width="220" height="95" alt="BEAZ" decoding="sync" fetchpriority="low"></span>
+  <span><img class="real-org-logo org-logo--icex" src="images/logos/icex.svg" width="138" height="42" alt="ICEX" decoding="sync" fetchpriority="low"></span></div></div>
 </section>

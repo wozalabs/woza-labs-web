@@ -11,6 +11,11 @@ export const PHONES = [
   { label: 'US', text: '+1 929-667-7718', href: 'tel:+19296677718' },
 ];
 
+export const OFFICES = {
+  hq: { map: 'https://www.google.com/maps/search/?api=1&query=Gran+V%C3%ADa+1%2C+48001+Bilbao', lines: ['BAT - Gran Vía 1', '48001, Bizkaia'] },
+  so: { map: 'https://www.google.com/maps/search/?api=1&query=Parke+Mikeletegi+53%2C+20009+Donostia', lines: ['Parke Mikeletegi 53', '20009, Gipuzkoa'] },
+};
+
 export type PageId = 'home' | 'v1' | 'legal' | 'privacy';
 export const pages: Record<PageId, Record<Lang, string>> = {
   home: { en: './', es: 'index_es.html' },

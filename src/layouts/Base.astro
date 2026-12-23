@@ -2,6 +2,7 @@
 // <head>, SEO, structured data and footer shared by every page.
 import { pages, type Lang, type PageId } from '@/data/site';
 import SiteFooter from '@/components/SiteFooter.astro';
+import switchScript from '@/scripts/switch.js?raw';
 interface Props {
   lang: Lang;
   page: PageId;
@@ -83,6 +84,7 @@ if (heading) {
   // Before paint, so the saved light theme never flashes dark.
   try { if (localStorage.getItem('woza-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
 </script>
+<script is:inline set:html={switchScript} />
 </head>
-<body class={bodyClass}><slot /><SiteFooter lang={lang} page={page} /><slot name="scripts" /></body>
+<body class={bodyClass}><slot /><SiteFooter lang={lang} page={page} /><span id="page-end" hidden></span><slot name="scripts" /></body>
 </html>

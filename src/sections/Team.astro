@@ -1,24 +1,20 @@
 ---
 import { getCopy } from '@/i18n';
-import type { Lang, Version } from '@/data/site';
-import ArrowLink from '@/components/ArrowLink.astro';
-interface Props { lang: Lang; version: Version }
-const { lang, version } = Astro.props;
-const t = getCopy(lang).team;
-// V1 words some roles differently.
-const roleOf = (person: { photo: string; role: string }) => (version === 'v1' && t.v1Roles[person.photo]) || person.role;
-const join = { href: t.join.href, 'data-form': 'team', rel: 'noopener noreferrer', target: '_blank' } as const;
+import type { Lang } from '@/data/site';
+import { linkedin } from '@/data/team';
+import Arrow from '@/components/Arrow.astro';
+interface Props { lang: Lang }
+const t = getCopy(Astro.props.lang).team;
+const external = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 <section class="new-chapter" id="team" aria-labelledby="team-title">
   <div class="section-intro">
     <h2 id="team-title">{t.title}</h2>
     <p>{t.text}</p>
   </div>
-<div class="people-grid">{t.people.map((person) => (
-  <div class="team-profile"><span class="team-photo"><img src={`images/team/${person.photo}.png`} width="640" height="480" alt="" loading="lazy" decoding="async"></span><div class="team-profile-copy"><span>{person.name}</span><small>{roleOf(person)}</small></div></div>
-))}{version === 'v2' && (
-  <a class="team-profile team-join" {...join}><span class="team-photo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0V24M0 12H24"/></svg></span><div class="team-profile-copy"><span>{t.join.title}</span><small>{t.join.text}</small></div></a>
-)}{version === 'v1' && (
-  <p class="note team-join">{t.v1Note}<br><ArrowLink class="lk" {...join} text={t.join.title} /></p>
-)}</div>
+<div class="people-grid">{t.people.map((person) => {
+  const href = linkedin[person.photo];
+  const Tag = href ? 'a' : 'div';
+  return <Tag class="team-profile" {...(href ? { href, ...external } : {})}><span class="team-photo"><img src={`images/team/${person.photo}.webp`} width="640" height="640" alt="" decoding="sync" fetchpriority="low"></span><div class="team-profile-copy"><span>{person.name}{href && <Fragment>&nbsp;<Arrow /></Fragment>}</span><small>{person.role}</small></div></Tag>;
+})}<a class="team-profile team-join" href={t.join.href} data-form="team" {...external}><span class="team-photo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0V24M0 12H24"/></svg></span><div class="team-profile-copy"><span>{t.join.title}</span><small>{t.join.text}</small></div></a></div>
 </section>
